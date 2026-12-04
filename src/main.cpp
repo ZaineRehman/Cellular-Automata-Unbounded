@@ -55,7 +55,7 @@ int main() {
 	//std::cout << std::setprecision(1);
 
 	Renderer renderer {SimState::screenWidth, SimState::screenHeight, "Cellular Automata Unbounded"};
-	GUI gui{};  // destroyed before SDL_Quit() is called (good!)
+	GUI gui{renderer.window, renderer.renderer};  // destroyed before SDL_Quit() is called (good!)
 
 	SimState::mainWindow = renderer.window;
 	SimState::guiWindow = gui.window;
@@ -203,10 +203,6 @@ int main() {
 		Inputs::handleInputEvents(event);
 
 
-		// GUI window
-		gui.render();
-
-
 		// TODO optimize checks
 
 		if (SimState::frameDelay == 0 && SimState::paused != 0) {
@@ -243,7 +239,18 @@ int main() {
 			}
 		}
 
+
+		// render
+
+		SDL_SetRenderDrawColor(renderer.renderer, 10, 10, 10, 255);
+		SDL_RenderClear(renderer.renderer);
+
 		renderer.render(SimState::screen);
+		gui.render();
+		gui.present();
+
+		SDL_RenderPresent(renderer.renderer);
+
 
 		SimState::frameDelay--;
 		if (SimState::frameDelay < 0) SimState::frameDelay = SimState::maxFrameDelay;

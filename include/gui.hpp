@@ -37,6 +37,17 @@ public:
 		ImGui_ImplSDLRenderer3_Init(renderer);
 	}
 
+	// use same screen
+	GUI(SDL_Window* _window, SDL_Renderer* _renderer) : window(_window), renderer(_renderer) {
+		IMGUI_CHECKVERSION();
+
+		ImGui::CreateContext();
+		ImGui::StyleColorsDark();
+
+		ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
+		ImGui_ImplSDLRenderer3_Init(renderer);
+	}
+
 	~GUI() {
 		ImGui_ImplSDLRenderer3_Shutdown();
 		ImGui_ImplSDL3_Shutdown();
@@ -52,8 +63,8 @@ public:
 		ImGui::NewFrame();
 
 		// assure proper window size
-		ImGui::SetNextWindowPos(ImVec2(0, 0));
-		ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
+		//ImGui::SetNextWindowPos(ImVec2(0, 0));
+		//ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
 
 		ImGui::Begin(
 			"Parameters", 
@@ -142,15 +153,13 @@ public:
 
 		ImGui::End();
 		ImGui::Render();
+	}
 
-
+	void present() {
 		// SDL3 portion of the rendering
-
-		SDL_SetRenderDrawColor(renderer, 10, 10, 10, 255);
-		SDL_RenderClear(renderer);
-
+		//SDL_SetRenderDrawColor(renderer, 10, 10, 10, 255);
+		//SDL_RenderClear(renderer);
 		ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
-
-		SDL_RenderPresent(renderer);
+		//SDL_RenderPresent(renderer);
 	}
 };

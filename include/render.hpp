@@ -61,9 +61,12 @@ public:
 			pixels.data(), 
 			width * sizeof(RGBA_t)
 		);
-
-		SDL_RenderClear(renderer);
+		
 		SDL_RenderTexture(renderer, texture, nullptr, nullptr);
+	}
+
+	void present() {
+		SDL_RenderClear(renderer);
 		SDL_RenderPresent(renderer);
 	}
 

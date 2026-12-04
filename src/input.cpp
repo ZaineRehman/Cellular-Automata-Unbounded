@@ -69,7 +69,7 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 		ImGui_ImplSDL3_ProcessEvent(&event);
 
 		if (event.type == SDL_EVENT_QUIT) {
-			SimState::presentRules = false;
+			SimState::running = false;
 		}
 		// make sure its a main window event
 		else if (event.window.windowID == SDL_GetWindowID(SimState::mainWindow)) {
@@ -78,7 +78,7 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 			// we gonna do mouse first lol
 			uint32_t mouseState = SDL_GetMouseState(&mouseX, &mouseY);
 			Inputs::handleMouseEvents(mouseX, mouseY, mouseState);
-			
+
 			if (event.type == SDL_EVENT_KEY_DOWN) {
 				switch (event.key.key) {
 
