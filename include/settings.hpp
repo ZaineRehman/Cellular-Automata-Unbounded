@@ -30,7 +30,8 @@ struct SimState {
 	inline static size_t numThreads = 16;
 	
 	inline static size_t pixelsPerCell = 3;
-
+	
+	// show rules to terminal?
 	inline static bool presentRules = true;
 
 	// -1 = unpaused
@@ -48,7 +49,6 @@ struct SimState {
 	inline static int frameDelay = 0;
 	inline static int maxFrameDelay = 0;
 
-	// show rules to terminal?
 	inline static bool running = true;
 	// index in rules vec
 	inline static int edit_stateIndex = 0;
