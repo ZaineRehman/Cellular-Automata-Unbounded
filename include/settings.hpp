@@ -2,11 +2,15 @@
 
 #include <vector>
 
+#include <SDL3/SDL.h>
+
 #include "render.hpp"
 #include "cell.hpp"
 
 
 struct SimState {
+	inline static bool textBasedUI = false;
+
 	// min value for cell rules
 	inline static const float minRuleVal = -16.0f;
 	// max value for cell rules
@@ -80,4 +84,7 @@ struct SimState {
 	};
 
 	inline static CellBias neighborhoodType = Neighborhood::moore;
+
+	inline static SDL_Window* mainWindow;
+	inline static SDL_Window* guiWindow;
 };

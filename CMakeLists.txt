@@ -26,6 +26,13 @@ add_executable(CellularAutomataUnbounded
 	${CMAKE_CURRENT_SOURCE_DIR}/src/cell.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/sim.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/input.cpp
+
+	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui_draw.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui_tables.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui_widgets.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/backends/imgui_impl_sdl3.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/backends/imgui_impl_sdlrenderer3.cpp
 )
 
 
@@ -35,6 +42,7 @@ set(SDL3_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external/SDL3)
 # headers
 target_include_directories(CellularAutomataUnbounded PRIVATE 
 	${CMAKE_CURRENT_SOURCE_DIR}/include
+	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui
 	${SDL3_DIR}/include
 )
 

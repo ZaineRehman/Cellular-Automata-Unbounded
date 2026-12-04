@@ -15,6 +15,27 @@
 #include "cell.hpp"
 #include "util.hpp"
 #include "sim.hpp"
+#include "gui.hpp"
+
+
+/*
+ * Not a to-do list... just ideas
+ * 
+ * [ ] turmites
+ * [ ] cell age color mode
+ * [ ] neighbor count color mode
+ * [ ] continuous states
+ * [ ] color genetics
+ * [ ] report log
+ * 
+ * 
+ * Ok but do these
+ * 
+ * [ ] switching neighborhoods
+ * [ ] custom neighborhoods
+ * [ ] import/export rule files
+ * [ ] non-shit UI
+**/
 
 
 int main() {
@@ -34,6 +55,11 @@ int main() {
 	//std::cout << std::setprecision(1);
 
 	Renderer renderer {SimState::screenWidth, SimState::screenHeight, "Cellular Automata Unbounded"};
+	GUI gui{};  // destroyed before SDL_Quit() is called (good!)
+
+	SimState::mainWindow = renderer.window;
+	SimState::guiWindow = gui.window;
+
 
 	std::string 
 		ansi_reset = "\033[0m", 
@@ -61,7 +87,7 @@ int main() {
 	while (SimState::running) {
 		std::chrono::time_point<std::chrono::steady_clock> timeStart = std::chrono::steady_clock::now();
 
-		if (SimState::presentRules) {
+		if (SimState::presentRules && SimState::textBasedUI) {
 			system("cls");
 
 			// trust me i need it
@@ -172,17 +198,13 @@ int main() {
 		}
 
 		// poll events
-		// key buffer, not key states
+		// key buffer, not key states (sadly)
 		SDL_Event event;
-		// mouse position
-		float mouseX, mouseY;
+		Inputs::handleInputEvents(event);
 
-		// we gonna do mouse first lol
-		uint32_t mouseState = SDL_GetMouseState(&mouseX, &mouseY);
 
-		Inputs::handleMouseEvents(mouseX, mouseY, mouseState);
-		
-		Inputs::handleKeyEvents(event);
+		// GUI window
+		gui.render();
 
 
 		// TODO optimize checks
