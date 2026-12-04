@@ -33,6 +33,7 @@ add_executable(CellularAutomataUnbounded
 	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui_widgets.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/backends/imgui_impl_sdl3.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/backends/imgui_impl_sdlrenderer3.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/misc/cpp/imgui_stdlib.cpp
 )
 
 

@@ -5,6 +5,7 @@
 #include "imgui.h"
 #include "backends/imgui_impl_sdl3.h"
 #include "backends/imgui_impl_sdlrenderer3.h"
+#include "misc/cpp/imgui_stdlib.h"
 
 
 class GUI {
@@ -74,6 +75,8 @@ public:
 
 		if (ImGui::BeginTabBar("Tabs")) {
 			if (ImGui::BeginTabItem("Range-Based")) {
+				SimState::simMode = 0;
+
 				if (ImGui::BeginTable(
 					"Parameters", 
 					8, 
@@ -98,18 +101,23 @@ public:
 						Rules& thisRule = SimState::rules[i];
 
 						ImGui::TableSetColumnIndex(0);
+						ImGui::SetNextItemWidth(50.0f);
 						ImGui::DragFloat("##minToSurvive", &thisRule.minToSurvive, 0.1f);
 
 						ImGui::TableSetColumnIndex(1);
+						ImGui::SetNextItemWidth(50.0f);
 						ImGui::DragFloat("##minToDie", &thisRule.minToDie, 0.1f);
 
 						ImGui::TableSetColumnIndex(2);
+						ImGui::SetNextItemWidth(50.0f);
 						ImGui::DragFloat("##minForReproduction", &thisRule.minForReproduction, 0.1f);
 
 						ImGui::TableSetColumnIndex(3);
+						ImGui::SetNextItemWidth(50.0f);
 						ImGui::DragFloat("##maxForReproduction", &thisRule.maxForReproduction, 0.1f);
 
 						ImGui::TableSetColumnIndex(4);
+						ImGui::SetNextItemWidth(50.0f);
 						ImGui::DragFloat("##outOfBounds", &thisRule.outOfBounds, 0.1f);
 
 						ImGui::TableSetColumnIndex(5);
@@ -157,12 +165,109 @@ public:
 				ImGui::EndTabItem();
 			}
 			if (ImGui::BeginTabItem("Set-Value")) {
+				SimState::simMode = 1;
+
+				if (ImGui::BeginTable(
+					"Parameters", 
+					8, 
+					ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable
+				)) {
+					// headers
+					ImGui::TableSetupColumn("Survive");
+					ImGui::TableSetupColumn("Reproduce");
+					ImGui::TableSetupColumn("Bounds");
+					ImGui::TableSetupColumn("Jump");
+					ImGui::TableSetupColumn("Surround");
+					ImGui::TableSetupColumn("Color");
+
+					ImGui::TableHeadersRow();
+
+					for (size_t i = 0; i < SimState::rules.size(); ++i) {
+						ImGui::PushID(static_cast<int>(i));
+						ImGui::TableNextRow();
+
+						Rules& thisRule = SimState::rules[i];
+
+						ImGui::TableSetColumnIndex(0);
+						std::string textSurv = "";;
+						for (int i = 0; i < 10; ++i) {
+							if (isIn(thisRule.sv_survivalValues, i)) textSurv += '0' + i;
+						}
+						if (ImGui::InputText("##survVal", &textSurv)) {
+							thisRule.sv_survivalValues.clear();
+							for (char c : textSurv) {
+								if (std::isdigit(static_cast<unsigned char>(c))) {
+									thisRule.sv_survivalValues.push_back(c - '0');
+								}
+							}
+						}
+
+						ImGui::TableSetColumnIndex(1);
+						std::string textRepr = "";;
+						for (int i = 0; i < 10; ++i) {
+							if (isIn(thisRule.sv_birthValues, i)) textRepr += '0' + i;
+						}
+						if (ImGui::InputText("##reprVal", &textRepr)) {
+							thisRule.sv_birthValues.clear();
+							for (char c : textRepr) {
+								if (std::isdigit(static_cast<unsigned char>(c))) {
+									thisRule.sv_birthValues.push_back(c - '0');
+								}
+							}
+						}
+
+						ImGui::TableSetColumnIndex(2);
+						ImGui::DragFloat("##outOfBounds", &thisRule.outOfBounds, 0.1f);
+
+						ImGui::TableSetColumnIndex(3);
+						ImGui::DragInt("##explicitJump", &thisRule.explicitJump, 0.1f);
+
+						// annoying ass
+						ImGui::TableSetColumnIndex(4);
+						ImGui::BeginChild(
+							"Surrounding",
+							ImVec2(0, 85),
+							ImGuiChildFlags_Borders,
+							ImGuiWindowFlags_AlwaysVerticalScrollbar
+						);
+						for (size_t s = 0; s < thisRule.sv_surrounding.size(); ++s) {
+							ImGui::PushID(static_cast<int>(s));
+
+							ImGui::Text("State %zu:", s);
+							ImGui::SameLine();
+							ImGui::SetNextItemWidth(60.0f);
+							ImGui::DragInt("##surrounding", &thisRule.sv_surrounding[s], 0.1f);
+
+							ImGui::PopID();
+						}
+						ImGui::EndChild();
+
+						// convert RGBA_t into array
+						float color[3] {
+							static_cast<float>(SimState::stateColors[i].r) / 255.0f, 
+							static_cast<float>(SimState::stateColors[i].g) / 255.0f, 
+							static_cast<float>(SimState::stateColors[i].b) / 255.0f
+						};
+						ImGui::TableSetColumnIndex(5);
+						if (ImGui::ColorEdit3("##color", color)) {
+							SimState::stateColors[i].r = static_cast<uint8_t>(color[0] * 255);
+							SimState::stateColors[i].g = static_cast<uint8_t>(color[1] * 255);
+							SimState::stateColors[i].b = static_cast<uint8_t>(color[2] * 255);
+						}
+
+						ImGui::PopID();
+					}
+
+					ImGui::EndTable();
+				}
 
 				ImGui::EndTabItem();
 			}
 
 			ImGui::EndTabBar();
 		}
+
+		ImGui::Separator();
 
 		if (ImGui::Button("New State")) {
 			Rules defaultRuleset {2.0f, 4.0f, 3.0f, 3.0f, 0.0f, -1, {0.0f}};
@@ -217,6 +322,14 @@ public:
 		}
 		ImGui::SliderInt("Mouse Radius", &SimState::mouseRadius, 0, 32);
 		
+		if (ImGui::Button("Randomize")) {
+			for (size_t x = 0; x < SimState::cellsWidth; ++x) {
+				for (size_t y = 0; y < SimState::cellsHeight; ++y) {
+					SimState::cellMap[y*SimState::cellsWidth + x] = Cell{rand() % SimState::rules.size()};
+				}
+			}
+		}
+		ImGui::SameLine();
 		if (ImGui::Button("Clear")) { for (size_t i = 0; i < SimState::cellMap.size(); ++i) {SimState::cellMap[i].state = 0;} }
 		ImGui::SameLine();
 		if (ImGui::Button(SimState::paused == 0 ? "Unpause (space)" : "Pause (space)")) { SimState::paused = SimState::paused == -1 ? 0 : -1; }
@@ -225,12 +338,12 @@ public:
 
 		ImGui::Separator();
 
-		ImGui::SliderInt("Frame Delay", &SimState::maxFrameDelay, 0, 600);
+		ImGui::SliderInt("Frame Delay", &SimState::maxFrameDelay, 0, 250);
 
 		int tempPPC = (int)SimState::pixelsPerCell;
 		if(ImGui::SliderInt("Pixels Per Cell", &tempPPC, 1, 16)) {
 			SimState::pixelsPerCell = tempPPC;
-			
+
 			SimState::cellsWidth = SimState::screenWidth/SimState::pixelsPerCell;
 			SimState::cellsHeight = SimState::screenHeight/SimState::pixelsPerCell;
 
