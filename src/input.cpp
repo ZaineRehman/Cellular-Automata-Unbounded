@@ -72,16 +72,20 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 			SimState::running = false;
 		}
 		// make sure its a main window event
-		else if (event.window.windowID == SDL_GetWindowID(SimState::mainWindow)) {
+		else if (
+			(SimState::detachedUI && event.window.windowID == SDL_GetWindowID(SimState::mainWindow)) || 
+			(!SimState::detachedUI && !ImGui::GetIO().WantCaptureMouse)
+		) {
 			// mouse position
 			float mouseX, mouseY;
 			// we gonna do mouse first lol
 			uint32_t mouseState = SDL_GetMouseState(&mouseX, &mouseY);
 			Inputs::handleMouseEvents(mouseX, mouseY, mouseState);
+		}
 
-			if (event.type == SDL_EVENT_KEY_DOWN) {
+		if (event.type == SDL_EVENT_KEY_DOWN) {
+			if (SimState::textBasedUI) {
 				switch (event.key.key) {
-
 					case SDLK_ESCAPE: 
 						SimState::running = false;
 						break;
@@ -334,6 +338,16 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 						}
 
 						SimState::presentRules = true;
+						break;
+				}
+			} else {
+				// key inputs for gui
+				switch (event.key.key) {
+					case SDLK_ESCAPE:
+						SimState::running = false; 
+						break;
+					case SDLK_SPACE: 
+						SimState::paused = SimState::paused == -1 ? 0 : -1;
 						break;
 				}
 			}

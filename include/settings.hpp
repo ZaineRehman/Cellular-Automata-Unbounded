@@ -9,7 +9,10 @@
 
 
 struct SimState {
+	// terminal UI
 	inline static bool textBasedUI = false;
+	// detached UI
+	inline static constexpr bool detachedUI = false;
 
 	// min value for cell rules
 	inline static const float minRuleVal = -16.0f;

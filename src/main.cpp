@@ -55,8 +55,14 @@ int main() {
 	//std::cout << std::setprecision(1);
 
 	Renderer renderer {SimState::screenWidth, SimState::screenHeight, "Cellular Automata Unbounded"};
-	GUI gui{renderer.window, renderer.renderer};  // destroyed before SDL_Quit() is called (good!)
 
+	//if (SimState::detachedUI) {
+	//	GUI gui{};  // destroyed before SDL_Quit() @ ~Renderer() (good!)
+	//} else {
+	//	GUI gui{renderer.window, renderer.renderer};
+	//}
+	GUI gui{renderer.window, renderer.renderer};
+	
 	SimState::mainWindow = renderer.window;
 	SimState::guiWindow = gui.window;
 
