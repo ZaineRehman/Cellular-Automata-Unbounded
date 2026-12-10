@@ -24,8 +24,8 @@ void Inputs::handleMouseEvents(float& mouseX, float& mouseY, uint32_t& mouseStat
 					for (size_t px = 0; px < SimState::pixelsPerCell; ++px) {
 						int newState = 0;
 						if (SimState::mouseFillMethod == 0) newState = SimState::rules.size()-1;
-						else if (SimState::mouseFillMethod == 1) newState = rand() % (SimState::rules.size()-1) + 1;
-						else if (SimState::mouseFillMethod == 2) newState = rand() % SimState::rules.size();
+						else if (SimState::mouseFillMethod == 1) newState = getRand() % (SimState::rules.size()-1) + 1;
+						else if (SimState::mouseFillMethod == 2) newState = getRand() % SimState::rules.size();
 
 						SimState::cellMap[mouseRelY*SimState::cellsWidth + mouseRelX].state = newState;
 					}
@@ -47,8 +47,8 @@ void Inputs::handleMouseEvents(float& mouseX, float& mouseY, uint32_t& mouseStat
 								int newState = 0;
 								if (mouseState & SDL_BUTTON_RMASK);
 								else if (SimState::mouseFillMethod == 0) newState = SimState::manualFillState;
-								else if (SimState::mouseFillMethod == 1) newState = rand() % (SimState::rules.size()-1) + 1;
-								else if (SimState::mouseFillMethod == 2) newState = rand() % SimState::rules.size();
+								else if (SimState::mouseFillMethod == 1) newState = getRand() % (SimState::rules.size()-1) + 1;
+								else if (SimState::mouseFillMethod == 2) newState = getRand() % SimState::rules.size();
 
 								SimState::cellMap[(mouseRelY+minRadY)*SimState::cellsWidth + (mouseRelX+minRadX)].state = newState;
 							}
@@ -247,7 +247,7 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 					case SDLK_SLASH:  // fill with random
 						for (size_t x = 0; x < SimState::cellsWidth; ++x) {
 							for (size_t y = 0; y < SimState::cellsHeight; ++y) {
-								SimState::cellMap[y*SimState::cellsWidth + x] = Cell{rand() % SimState::rules.size()};
+								SimState::cellMap[y*SimState::cellsWidth + x] = Cell{getRand() % SimState::rules.size()};
 							}
 						}
 						break;

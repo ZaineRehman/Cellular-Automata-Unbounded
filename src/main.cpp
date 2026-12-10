@@ -31,10 +31,11 @@
  * 
  * Ok but do these
  * 
+ * [x] non-shit UI
+ * [x] eliminate rand() calls
  * [ ] switching neighborhoods
  * [ ] custom neighborhoods
  * [ ] import/export rule files
- * [ ] non-shit UI
 **/
 
 
@@ -49,6 +50,7 @@ int main() {
 		return 0;
 	}
 
+	// might as well
 	srand(time(0));
 	//std::ios_base::sync_with_stdio(false);
 
@@ -85,7 +87,7 @@ int main() {
 	// fill with random
 	for (size_t x = 0; x < SimState::cellsWidth; ++x) {
 		for (size_t y = 0; y < SimState::cellsHeight; ++y) {
-			SimState::cellMap[y*SimState::cellsWidth + x] = Cell{rand() % 2};
+			SimState::cellMap[y*SimState::cellsWidth + x] = Cell{getRand() % 2};
 		}
 	}
 	

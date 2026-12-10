@@ -27,6 +27,9 @@ void doCellCalc(
 				// get surrounding cell outcome
 				float outcome = getNeighboringValues(point, local);
 
+				// calculate noise
+				//if (rand)
+
 				if (
 					local.explicitJump != -1 && 
 					(
@@ -111,12 +114,6 @@ int getSurrounding(const Point& point, const std::vector<Cell>& cells, const Rul
 
 
 void readFileIntoRules(std::vector<Rules>& rules, const std::string& path) {
-	/*
-	 * -1,-1,-1,-1 ~ 0,1,1 _   0,  0,  0
-	 *  2, 5, 4, 4 ~ 0,2,0 _ 255,  0,  0
-	 *  4, 5, 3, 3 ~ 0,1,1 _ 255,255,255
-	**/
-
 	std::ifstream file(path);
 
 	for (std::string line; std::getline(file, line);) {

@@ -1,6 +1,10 @@
 #pragma once
 
+#include <iostream>
 #include <vector>
+#include <random>
+#include <limits.h>
+
 
 #include <SDL3/SDL.h>
 
@@ -78,16 +82,28 @@ struct SimState {
 	inline static std::vector<Rules> rules {
 		Rules{-1.0f,-1.0f,  -1.0f,-1.0f,  0.0f,  -1,  {0.0f,0.0f,1.0f}}, 
 		Rules{ 2.0f, 3.0f,  -1.0f,-1.0f,  0.0f,  -1,  {0.0f,1.0f,2.0f}}, 
-		Rules{ 2.0f, 5.0f,   4.0f, 4.0f,  0.0f,  -1,  {0.0f,0.0f,1.0f}}, 
+		Rules{ 2.0f, 5.0f,   4.0f, 4.0f,  0.0f,  -1,  {0.0f,0.0f,1.0f}}
 	};
 	inline static std::vector<RGBA_t> stateColors {
 		RGBA_t{  0,   0,   0, 255}, 
 		RGBA_t{255,   0,   0, 255}, 
-		RGBA_t{255, 255, 255, 255}, 
+		RGBA_t{255, 255, 255, 255}
+	};
+	inline static std::vector<RandomRule> randomRules {
+		RandomRule{0, -1.0, 1.0}, 
+		RandomRule{0, -1.0, 1.0}, 
+		RandomRule{0, -1.0, 1.0}
 	};
 
 	inline static CellBias neighborhoodType = Neighborhood::moore;
 
 	inline static SDL_Window* mainWindow;
 	inline static SDL_Window* guiWindow;
+
+	inline static std::mt19937 rand {std::random_device{}()};
 };
+
+
+inline int getRand() {
+	return static_cast<int>(SimState::rand() & INT_MAX);
+}

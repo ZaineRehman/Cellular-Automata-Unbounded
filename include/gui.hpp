@@ -85,13 +85,13 @@ public:
 						ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg
 					)) {
 						// headers
-						ImGui::TableSetupColumn("Surv. min", ImGuiTableColumnFlags_WidthFixed, 60.0f);
-						ImGui::TableSetupColumn("Surv. max", ImGuiTableColumnFlags_WidthFixed, 60.0f);
-						ImGui::TableSetupColumn("Repr. min", ImGuiTableColumnFlags_WidthFixed, 60.0f);
-						ImGui::TableSetupColumn("Repr. max", ImGuiTableColumnFlags_WidthFixed, 60.0f);
-						ImGui::TableSetupColumn("Bounds", ImGuiTableColumnFlags_WidthFixed, 60.0f);
+						ImGui::TableSetupColumn("Surv. min", ImGuiTableColumnFlags_WidthFixed, 85.0f);
+						ImGui::TableSetupColumn("Surv. max", ImGuiTableColumnFlags_WidthFixed, 85.0f);
+						ImGui::TableSetupColumn("Repr. min", ImGuiTableColumnFlags_WidthFixed, 85.0f);
+						ImGui::TableSetupColumn("Repr. max", ImGuiTableColumnFlags_WidthFixed, 85.0f);
+						ImGui::TableSetupColumn("Bounds", ImGuiTableColumnFlags_WidthFixed, 85.0f);
 						ImGui::TableSetupColumn("Jump", ImGuiTableColumnFlags_WidthFixed, 35.0f);
-						ImGui::TableSetupColumn("Surround", ImGuiTableColumnFlags_WidthFixed, 140.0f);
+						ImGui::TableSetupColumn("Surround", ImGuiTableColumnFlags_WidthFixed, 165.0f);
 						ImGui::TableSetupColumn("Color", ImGuiTableColumnFlags_WidthFixed, 34.0f);
 
 						ImGui::TableHeadersRow();
@@ -102,29 +102,135 @@ public:
 
 							Rules& thisRule = SimState::rules[i];
 
+							// minToSurvive
 							ImGui::TableSetColumnIndex(0);
 							ImGui::DragFloat("##minToSurvive", &thisRule.minToSurvive, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+							if (ImGui::ArrowButton("##mtsdown1", ImGuiDir_Left)) {
+								clamp(--thisRule.minToSurvive, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							ImGui::SameLine();
+							ImGui::Text("±1.0");
+							ImGui::SameLine();
+							if (ImGui::ArrowButton("##mtsup1", ImGuiDir_Right)) {
+								clamp(++thisRule.minToSurvive, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							if (ImGui::ArrowButton("##mtsdown.1", ImGuiDir_Left)) {
+								thisRule.minToSurvive -= 0.1f;
+								clamp(thisRule.minToSurvive, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							ImGui::SameLine();
+							ImGui::Text("±0.1");
+							ImGui::SameLine();
+							if (ImGui::ArrowButton("##mtsup.1", ImGuiDir_Right)) {
+								thisRule.minToSurvive += 0.1f;
+								clamp(thisRule.minToSurvive, SimState::minRuleVal, SimState::maxRuleVal);
+							}
 
+							// minToDie
 							ImGui::TableSetColumnIndex(1);
 							ImGui::DragFloat("##minToDie", &thisRule.minToDie, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+							if (ImGui::ArrowButton("##mtddown1", ImGuiDir_Left)) {
+								clamp(--thisRule.minToDie, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							ImGui::SameLine();
+							ImGui::Text("±1.0");
+							ImGui::SameLine();
+							if (ImGui::ArrowButton("##mtdup1", ImGuiDir_Right)) {
+								clamp(++thisRule.minToDie, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							if (ImGui::ArrowButton("##mtddown.1", ImGuiDir_Left)) {
+								thisRule.minToDie -= 0.1f;
+								clamp(thisRule.minToDie, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							ImGui::SameLine();
+							ImGui::Text("±0.1");
+							ImGui::SameLine();
+							if (ImGui::ArrowButton("##mtdup.1", ImGuiDir_Right)) {
+								thisRule.minToDie += 0.1f;
+								clamp(thisRule.minToDie, SimState::minRuleVal, SimState::maxRuleVal);
+							}
 
+							// minForReproduction
 							ImGui::TableSetColumnIndex(2);
 							ImGui::DragFloat("##minForReproduction", &thisRule.minForReproduction, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+							if (ImGui::ArrowButton("##mfrdown1", ImGuiDir_Left)) {
+								clamp(--thisRule.minForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							ImGui::SameLine();
+							ImGui::Text("±1.0");
+							ImGui::SameLine();
+							if (ImGui::ArrowButton("##mfrup1", ImGuiDir_Right)) {
+								clamp(++thisRule.minForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							if (ImGui::ArrowButton("##mfrdown.1", ImGuiDir_Left)) {
+								thisRule.minForReproduction -= 0.1f;
+								clamp(thisRule.minForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							ImGui::SameLine();
+							ImGui::Text("±0.1");
+							ImGui::SameLine();
+							if (ImGui::ArrowButton("##mfrup.1", ImGuiDir_Right)) {
+								thisRule.minForReproduction += 0.1f;
+								clamp(thisRule.minForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
+							}
 
+							// maxForReproduction
 							ImGui::TableSetColumnIndex(3);
 							ImGui::DragFloat("##maxForReproduction", &thisRule.maxForReproduction, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+							if (ImGui::ArrowButton("##mxfrdown1", ImGuiDir_Left)) {
+								clamp(--thisRule.maxForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							ImGui::SameLine();
+							ImGui::Text("±1.0");
+							ImGui::SameLine();
+							if (ImGui::ArrowButton("##mxfrup1", ImGuiDir_Right)) {
+								clamp(++thisRule.maxForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							if (ImGui::ArrowButton("##mxfrdown.1", ImGuiDir_Left)) {
+								thisRule.maxForReproduction -= 0.1f;
+								clamp(thisRule.maxForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							ImGui::SameLine();
+							ImGui::Text("±0.1");
+							ImGui::SameLine();
+							if (ImGui::ArrowButton("##mxfrup.1", ImGuiDir_Right)) {
+								thisRule.maxForReproduction += 0.1f;
+								clamp(thisRule.maxForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
+							}
 
+							// outOfBounds
 							ImGui::TableSetColumnIndex(4);
 							ImGui::DragFloat("##outOfBounds", &thisRule.outOfBounds, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+							if (ImGui::ArrowButton("##oobdown1", ImGuiDir_Left)) {
+								clamp(--thisRule.outOfBounds, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							ImGui::SameLine();
+							ImGui::Text("±1.0");
+							ImGui::SameLine();
+							if (ImGui::ArrowButton("##oobup1", ImGuiDir_Right)) {
+								clamp(++thisRule.outOfBounds, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							if (ImGui::ArrowButton("##oobdown.1", ImGuiDir_Left)) {
+								thisRule.outOfBounds -= 0.1f;
+								clamp(thisRule.outOfBounds, SimState::minRuleVal, SimState::maxRuleVal);
+							}
+							ImGui::SameLine();
+							ImGui::Text("±0.1");
+							ImGui::SameLine();
+							if (ImGui::ArrowButton("##oobup.1", ImGuiDir_Right)) {
+								thisRule.outOfBounds += 0.1f;
+								clamp(thisRule.outOfBounds, SimState::minRuleVal, SimState::maxRuleVal);
+							}
 
+							// explicitJump
 							ImGui::TableSetColumnIndex(5);
-							ImGui::DragInt("##explicitJump", &thisRule.explicitJump, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+							ImGui::DragInt("##explicitJump", &thisRule.explicitJump, 0.1f, (int)SimState::minRuleVal, (int)SimState::maxRuleVal);
 
 							// annoying ass
 							ImGui::TableSetColumnIndex(6);
 							ImGui::BeginChild(
 								"Surrounding",
-								ImVec2(0, 75),
+								ImVec2(170, 75),
 								ImGuiChildFlags_Borders, 
 								ImGuiWindowFlags_AlwaysVerticalScrollbar
 							);
@@ -135,6 +241,30 @@ public:
 								ImGui::SameLine();
 								ImGui::SetNextItemWidth(45.0f);
 								ImGui::DragFloat("##surrounding", &thisRule.surrounding[s], 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+								
+								if (ImGui::ArrowButton(("##lsurr"+std::to_string(s)).c_str(), ImGuiDir_Left)) {
+									clamp(--thisRule.surrounding[s], SimState::minRuleVal, SimState::maxRuleVal);
+								}
+								ImGui::SameLine();
+								//ImGui::Text("±1.0");
+								ImGui::SameLine();
+								if (ImGui::ArrowButton(("##rsurr"+std::to_string(s)).c_str(), ImGuiDir_Right)) {
+									clamp(++thisRule.surrounding[s], SimState::minRuleVal, SimState::maxRuleVal);
+								}
+								ImGui::SameLine();
+								ImGui::Text(" ");
+								ImGui::SameLine();
+								if (ImGui::ArrowButton(("##lsurr2"+std::to_string(s)).c_str(), ImGuiDir_Left)) {
+									thisRule.surrounding[s] -= 0.1;
+									clamp(thisRule.surrounding[s], SimState::minRuleVal, SimState::maxRuleVal);
+								}
+								ImGui::SameLine();
+								//ImGui::Text("±0.1");
+								ImGui::SameLine();
+								if (ImGui::ArrowButton(("##rsurr2"+std::to_string(s)).c_str(), ImGuiDir_Right)) {
+									thisRule.surrounding[s] += 0.1;
+									clamp(thisRule.surrounding[s], SimState::minRuleVal, SimState::maxRuleVal);
+								}
 
 								ImGui::PopID();
 							}
@@ -319,7 +449,7 @@ public:
 				if (ImGui::Button("Randomize")) {
 					for (size_t x = 0; x < SimState::cellsWidth; ++x) {
 						for (size_t y = 0; y < SimState::cellsHeight; ++y) {
-							SimState::cellMap[y*SimState::cellsWidth + x] = Cell{rand() % SimState::rules.size()};
+							SimState::cellMap[y*SimState::cellsWidth + x] = Cell{getRand() % SimState::rules.size()};
 						}
 					}
 				}

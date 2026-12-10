@@ -58,6 +58,18 @@ struct Rules {
 };
 
 
+// should be in Rules struct instead, but im not going to do that
+// because i dont want to
+struct RandomRule {
+	// chance, 0-100, of being triggered each generation
+	int trigger;
+	// minimum value
+	float min;
+	// maxiumum value
+	float max;
+};
+
+
 #include "cell.hpp"
 
 
