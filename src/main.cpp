@@ -27,6 +27,7 @@
  * [ ] continuous states
  * [ ] color genetics
  * [ ] report log
+ * [ ] rnd to utils
  * 
  * 
  * Ok but do these

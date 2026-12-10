@@ -24,11 +24,15 @@ void doCellCalc(
 			Cell c = SimState::cellMap[y*SimState::cellsWidth + x];
 			if (c.state != 0) {
 				const Rules& local = SimState::rules[c.state];
+				const RandomRule& rndlocal = SimState::randomRules[c.state];
 				// get surrounding cell outcome
 				float outcome = getNeighboringValues(point, local);
 
 				// calculate noise
-				//if (rand)
+				if ((static_cast<float>(getRand())/INT32_MAX) * 100.0f < rndlocal.trigger) {
+					// passed trigger
+					outcome += (static_cast<float>(getRand())/INT32_MAX) * (rndlocal.max - rndlocal.min) + rndlocal.min;
+				}
 
 				if (
 					local.explicitJump != -1 && 
@@ -56,6 +60,12 @@ void doCellCalc(
 			} else {
 				// no cell, check if life
 				float outcome = getNeighboringValues(point, SimState::rules[0]);
+				
+				const RandomRule& rndlocal = SimState::randomRules[0];
+				// calculate noise
+				if ((static_cast<float>(getRand())/INT32_MAX) * 100.0f < rndlocal.trigger) {
+					outcome += (static_cast<float>(getRand())/INT32_MAX) * (rndlocal.max - rndlocal.min) + rndlocal.min;
+				}
 				
 				// cells regenerate preferring higher states
 				for (size_t r = 1; r < SimState::rules.size(); ++r) {

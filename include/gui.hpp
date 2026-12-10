@@ -76,7 +76,7 @@ public:
 		);
 
 		if (ImGui::BeginTabBar("Tabs")) {
-			if (ImGui::BeginTabItem("Simulation")) {
+			if (ImGui::BeginTabItem("States")) {
 				// show state options
 				if (SimState::simMode == 0) {
 					if (ImGui::BeginTable(
@@ -361,6 +361,16 @@ public:
 								ImGui::SameLine();
 								ImGui::SetNextItemWidth(45.0f);
 								ImGui::DragInt("##surrounding", &thisRule.sv_surrounding[s], 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+								
+								if (ImGui::ArrowButton(("##lsurr"+std::to_string(s)).c_str(), ImGuiDir_Left)) {
+									clamp(--thisRule.sv_surrounding[s], (int)SimState::minRuleVal, (int)SimState::maxRuleVal);
+								}
+								ImGui::SameLine();
+								//ImGui::Text("±1.0");
+								ImGui::SameLine();
+								if (ImGui::ArrowButton(("##rsurr"+std::to_string(s)).c_str(), ImGuiDir_Right)) {
+									clamp(++thisRule.sv_surrounding[s], (int)SimState::minRuleVal, (int)SimState::maxRuleVal);
+								}
 
 								ImGui::PopID();
 							}
@@ -406,6 +416,7 @@ public:
 
 					SimState::rules.push_back(defaultRuleset);
 					SimState::stateColors.push_back(RGBA_t{255,255,255,255});
+					SimState::randomRules.push_back(RandomRule{0,-1.0f,1.0f});
 
 					// add surrounding SimState::rules to each state
 					for (Rules& rule : SimState::rules) {
@@ -418,8 +429,10 @@ public:
 				ImGui::SameLine();
 				if (ImGui::Button("Remove State")) {
 					if (SimState::rules.size() != 1) {
+						// TODO make this a function goddamn
 						SimState::rules.pop_back();
 						SimState::stateColors.pop_back();
+						SimState::randomRules.pop_back();
 
 						// remove reference from surrounding
 						for (Rules& rule : SimState::rules) {
@@ -459,6 +472,37 @@ public:
 				if (ImGui::Button(SimState::paused == 0 ? "Unpause (space)" : "Pause (space)")) { SimState::paused = SimState::paused == -1 ? 0 : -1; }
 				ImGui::SameLine();
 				if (ImGui::ArrowButton("Advance one", ImGuiDir_Right)) { if (SimState::paused == 0) SimState::paused = 1; }
+
+				ImGui::EndTabItem();
+			}
+			if (ImGui::BeginTabItem("Noise")) {
+				if (ImGui::BeginTable(
+					"NoiseParam", 1, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg
+				)) {
+					ImGui::TableSetupColumn("Noise For States", ImGuiTableColumnFlags_WidthFixed, 500.0f);
+
+					ImGui::TableHeadersRow();
+
+					for (size_t i = 0; i < SimState::randomRules.size(); ++i) {
+						RandomRule& ts = SimState::randomRules[i];
+
+						ImGui::PushID(static_cast<int>(i));
+						ImGui::TableNextRow();
+
+						// trigger
+						ImGui::TableSetColumnIndex(0);
+						ImGui::SliderFloat("Trigger", &ts.trigger, 0.0f, 20.0f);
+						ImGui::SliderFloat("Min", &ts.min, SimState::minRuleVal/2, SimState::maxRuleVal/2);
+						if (ts.min > ts.max) ts.min = ts.max;
+						ImGui::SliderFloat("Max", &ts.max, SimState::minRuleVal/2, SimState::maxRuleVal/2);
+						if (ts.min > ts.max) ts.min = ts.max;
+
+
+						ImGui::PopID();
+					}
+
+					ImGui::EndTable();
+				}
 
 				ImGui::EndTabItem();
 			}

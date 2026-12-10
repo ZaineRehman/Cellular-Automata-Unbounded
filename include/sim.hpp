@@ -61,8 +61,8 @@ struct Rules {
 // should be in Rules struct instead, but im not going to do that
 // because i dont want to
 struct RandomRule {
-	// chance, 0-100, of being triggered each generation
-	int trigger;
+	// chance, 0.0-100.0, of being triggered each generation
+	float trigger;
 	// minimum value
 	float min;
 	// maxiumum value
