@@ -17,11 +17,13 @@ void doCellCalc(
 ) {
 	for (size_t y = yStart; y < yEnd; ++y) {
 		for (size_t x = xStart; x < xEnd; ++x) {
-			SimState::newMap[y*SimState::cellsWidth + x] = SimState::cellMap[y*SimState::cellsWidth + x];
+			int thisIndex = y*SimState::cellsWidth + x;
+
+			Cell c = SimState::cellMap[thisIndex];
+			SimState::newMap[thisIndex] = c;
 			const Point point {x, y};
 
 			// check if cell
-			Cell c = SimState::cellMap[y*SimState::cellsWidth + x];
 			if (c.state != 0) {
 				const Rules& local = SimState::rules[c.state];
 				const RandomRule& rndlocal = SimState::randomRules[c.state];
@@ -42,19 +44,19 @@ void doCellCalc(
 					)
 				) {
 					// explicit jump activated
-					SimState::newMap[y*SimState::cellsWidth + x].state = local.explicitJump;
+					SimState::newMap[thisIndex].state = local.explicitJump;
 				} else if (
 					(SimState::simMode == 0 && (outcome < local.minToSurvive)) ||
 					(SimState::simMode == 1 && (!isIn(local.sv_survivalValues, (int)outcome)))
 				) {
 					// not in survival range; lower state
-					SimState::newMap[y*SimState::cellsWidth + x].state--;
+					SimState::newMap[thisIndex].state--;
 				} else if (SimState::simMode == 0 && outcome >= local.minToDie) {
 					// raise state (only possible in range-based sim mode)
-					SimState::newMap[y*SimState::cellsWidth + x].state++;
+					SimState::newMap[thisIndex].state++;
 					// state too big? kill it
-					if (SimState::newMap[y*SimState::cellsWidth + x].state == static_cast<int>(SimState::rules.size())) {
-						SimState::newMap[y*SimState::cellsWidth + x].state = 0;
+					if (SimState::newMap[thisIndex].state == static_cast<int>(SimState::rules.size())) {
+						SimState::newMap[thisIndex].state = 0;
 					}
 				}
 			} else {
@@ -72,12 +74,12 @@ void doCellCalc(
 					if (SimState::simMode == 0) {
 						if (SimState::rules[r].minForReproduction <= outcome && outcome <= SimState::rules[r].maxForReproduction) {
 							// alive!
-							SimState::newMap[y*SimState::cellsWidth + x] = Cell{r};
+							SimState::newMap[thisIndex] = Cell{r};
 						}
 					} else if (SimState::simMode == 1) {
 						if (isIn(SimState::rules[r].sv_birthValues, (int)outcome)) {
 							// alive!
-							SimState::newMap[y*SimState::cellsWidth + x] = Cell{r};
+							SimState::newMap[thisIndex] = Cell{r};
 						}
 					}
 				}
@@ -88,7 +90,7 @@ void doCellCalc(
 				for (size_t px = 0; px < SimState::pixelsPerCell; ++px) {
 					SimState::screen[
 						(SimState::pixelsPerCell*y+py)*SimState::screenWidth + (SimState::pixelsPerCell*x+px)
-					] = SimState::stateColors[SimState::newMap[y*SimState::cellsWidth + x].state];
+					] = SimState::stateColors[SimState::newMap[thisIndex].state];
 				}
 			}
 		}
@@ -96,7 +98,7 @@ void doCellCalc(
 }
 
 // returns the number of surrounding cells
-// TODO: DEPRICATED
+// TODO - DEPRICATED
 int getSurrounding(const Point& point, const std::vector<Cell>& cells, const Rules& rules, size_t screenWidth, size_t screenHeight) {
 	int total = 0;
 

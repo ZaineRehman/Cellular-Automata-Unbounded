@@ -72,7 +72,7 @@ public:
 		ImGui::Begin(
 			"Parameters", 
 			nullptr, 
-			ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize
+			ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings
 		);
 
 		if (ImGui::BeginTabBar("Tabs")) {
@@ -230,7 +230,7 @@ public:
 							ImGui::TableSetColumnIndex(6);
 							ImGui::BeginChild(
 								"Surrounding",
-								ImVec2(170, 75),
+								ImVec2(150, 120),
 								ImGuiChildFlags_Borders, 
 								ImGuiWindowFlags_AlwaysVerticalScrollbar
 							);
@@ -350,7 +350,7 @@ public:
 							ImGui::TableSetColumnIndex(4);
 							ImGui::BeginChild(
 								"Surrounding", 
-								ImVec2(0, 75), 
+								ImVec2(0, 120), 
 								ImGuiChildFlags_Borders, 
 								ImGuiWindowFlags_AlwaysVerticalScrollbar
 							);
@@ -396,10 +396,22 @@ public:
 					}
 				}
 
-				const char* modes[] = {"Range-Based", "Set-Value"};
+				static const char* modes[] = {"Range-Based", "Set-Value"};
 				ImGui::Combo("Simulation Mode", &SimState::simMode, modes, IM_ARRAYSIZE(modes));
-				ImGui::SameLine(0.0f, 50.0f);
+				ImGui::SameLine(0.0f, 80.0f);
 				ImGui::Checkbox("Compact Mode", &compactStates);
+
+				static const char* hoods[] = {"Moore", "Decayed", "Decayed (less)", "Von Neumann", "Carved"};
+				static int chosenSimMode = 0;
+				if (ImGui::Combo("Neighborhood", &chosenSimMode, hoods, IM_ARRAYSIZE(hoods))) {
+					switch (chosenSimMode) {
+						case 0: SimState::neighborhoodType = Neighborhood::moore;         break;
+						case 1: SimState::neighborhoodType = Neighborhood::falloff2;      break;
+						case 2: SimState::neighborhoodType = Neighborhood::falloff2_less; break;
+						case 3: SimState::neighborhoodType = Neighborhood::vonNeumann;    break;
+						case 4: SimState::neighborhoodType = Neighborhood::carved;        break;
+					}
+				}
 
 				ImGui::Separator();
 
@@ -489,12 +501,17 @@ public:
 						ImGui::PushID(static_cast<int>(i));
 						ImGui::TableNextRow();
 
-						// trigger
 						ImGui::TableSetColumnIndex(0);
-						ImGui::SliderFloat("Trigger", &ts.trigger, 0.0f, 20.0f);
-						ImGui::SliderFloat("Min", &ts.min, SimState::minRuleVal/2, SimState::maxRuleVal/2);
-						if (ts.min > ts.max) ts.min = ts.max;
-						ImGui::SliderFloat("Max", &ts.max, SimState::minRuleVal/2, SimState::maxRuleVal/2);
+						if (ImGui::Button("Reset")) {
+							ts.trigger = 0.0f;
+							ts.min = -1.0f;
+							ts.max = 1.0f;
+						}
+						ImGui::SameLine();
+						ImGui::Text(("State " + std::to_string(i)).c_str());
+						ImGui::SliderFloat("##trigger", &ts.trigger, 0.0f, 20.0f);
+						ImGui::SliderFloat("##min", &ts.min, SimState::minRuleVal/2, SimState::maxRuleVal/2);
+						ImGui::SliderFloat("##max", &ts.max, SimState::minRuleVal/2, SimState::maxRuleVal/2);
 						if (ts.min > ts.max) ts.min = ts.max;
 
 
@@ -527,6 +544,26 @@ public:
 					// black screen
 					for (size_t s = 0; s < SimState::screen.size(); ++s) SimState::screen[s] = RGBA_t{0,0,0,255};
 				}
+
+				ImGui::EndTabItem();
+			}
+			if (ImGui::BeginTabItem("Debugging")) {
+				ImGui::Text("Inputs: %.2f%%", Timings::elapsed_inputEvents / Timings::elapsed_total * 100.0f);
+				ImGui::ProgressBar(Timings::elapsed_inputEvents / Timings::elapsed_total, ImVec2(-10, 15));
+
+				ImGui::Text("Generation Calc: %.2f%%", Timings::elapsed_generationCalc / Timings::elapsed_total * 100.0f);
+				ImGui::ProgressBar(Timings::elapsed_generationCalc / Timings::elapsed_total, ImVec2(-10, 15));
+
+				ImGui::Text("Render/Present: %.2f%%", Timings::elapsed_renderPresent / Timings::elapsed_total * 100.0f);
+				ImGui::ProgressBar(Timings::elapsed_renderPresent / Timings::elapsed_total, ImVec2(-10, 15));
+
+				ImGui::SliderScalar(
+					"Threads", 
+					sizeof(size_t) == sizeof(int64_t) ? ImGuiDataType_U64 : ImGuiDataType_U64, 
+					&SimState::numThreads, 
+					&SimState::minThreads, 
+					&SimState::maxThreads
+				);
 
 				ImGui::EndTabItem();
 			}

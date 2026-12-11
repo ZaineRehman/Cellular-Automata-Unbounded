@@ -34,10 +34,12 @@
  * 
  * [x] non-shit UI
  * [x] eliminate rand() calls
+ * [ ] GUI magic values
  * [ ] switching neighborhoods
  * [ ] custom neighborhoods
  * [ ] import/export rule files
 **/
+
 
 
 int main() {
@@ -94,7 +96,7 @@ int main() {
 	
 
 	while (SimState::running) {
-		std::chrono::time_point<std::chrono::steady_clock> timeStart = std::chrono::steady_clock::now();
+		TimingType timeStart = std::chrono::steady_clock::now();
 
 		if (SimState::presentRules && SimState::textBasedUI) {
 			system("cls");
@@ -208,24 +210,27 @@ int main() {
 
 		// poll events
 		// key buffer, not key states (sadly)
+		Timings::inputEvents_start = std::chrono::steady_clock::now();
 		SDL_Event event;
 		Inputs::handleInputEvents(event);
+		Timings::inputEvents_end = std::chrono::steady_clock::now();
 
 
 		// TODO optimize checks
 
+		Timings::generationCalc_start = std::chrono::steady_clock::now();
 		if (SimState::frameDelay == 0 && SimState::paused != 0) {
 			// calculate next generation then render
 			std::vector<std::thread> threads {};
 
-			// chunks are vertical slices
-			int xChunkSize = SimState::cellsWidth / SimState::numThreads;
-			int overflow = SimState::cellsWidth % SimState::numThreads;
+			// chunks are horizontal slices
+			int yChunkSize = SimState::cellsHeight / SimState::numThreads;
+			int overflow = SimState::cellsHeight % SimState::numThreads;
 
 			for (size_t t = 0; t < SimState::numThreads; ++t) {
 				threads.push_back(std::thread(doCellCalc, 
-					0, SimState::cellsHeight, 
-					xChunkSize*t, xChunkSize*(t+1) + (t == SimState::numThreads-1 ? overflow : 0)
+					yChunkSize*t, yChunkSize*(t+1) + (t == SimState::numThreads-1 ? overflow : 0), 
+					0, SimState::cellsWidth
 				));
 			}
 
@@ -247,6 +252,7 @@ int main() {
 				}
 			}
 		}
+		Timings::generationCalc_end = std::chrono::steady_clock::now();
 
 
 		// render
@@ -254,18 +260,25 @@ int main() {
 		SDL_SetRenderDrawColor(renderer.renderer, 10, 10, 10, 255);
 		SDL_RenderClear(renderer.renderer);
 
+		Timings::renderPresent_start = std::chrono::steady_clock::now();
 		renderer.render(SimState::screen);
 		gui.render();
 		gui.present();
-
+		
 		SDL_RenderPresent(renderer.renderer);
+		Timings::renderPresent_end = std::chrono::steady_clock::now();
 
 
 		SimState::frameDelay--;
 		if (SimState::frameDelay < 0) SimState::frameDelay = SimState::maxFrameDelay;
 
-		// deltatime
+		// calculate timings
+		Timings::elapsed_inputEvents = std::chrono::duration<double>(Timings::inputEvents_end - Timings::inputEvents_start).count();
+		Timings::elapsed_generationCalc = std::chrono::duration<double>(Timings::generationCalc_end - Timings::generationCalc_start).count();
+		Timings::elapsed_renderPresent = std::chrono::duration<double>(Timings::renderPresent_end - Timings::renderPresent_start).count();
+		Timings::elapsed_total = Timings::elapsed_inputEvents + Timings::elapsed_generationCalc + Timings::elapsed_renderPresent;
 
+		// deltatime
 		const auto frameElapsed = std::chrono::steady_clock::now() - timeStart;
 		const std::chrono::duration<double> delta = frameElapsed;
 

@@ -12,17 +12,19 @@ float getNeighboringValues(const Point& point, const Rules& rules) {
 	float total = 0;
 
 	for (size_t i = 0; i < SimState::neighborhoodType.pairs; ++i) {
+		const auto [offset, weight] = SimState::neighborhoodType.points[i];
+		
 		// if cell exists
-		int newY = point.y + SimState::neighborhoodType.points[i].first.y, 
-			newX = point.x + SimState::neighborhoodType.points[i].first.x;
+		int newY = point.y + offset.y, 
+			newX = point.x + offset.x;
 
 		if (newX >= 0 && newX < static_cast<int>(SimState::cellsWidth) && newY >= 0 && newY < static_cast<int>(SimState::cellsHeight)) {
 			// in bounds
 			int cstate = SimState::cellMap[newY*static_cast<int>(SimState::cellsWidth) + newX].state;
 			if (SimState::simMode == 0) {
-				total += rules.surrounding[cstate]*SimState::neighborhoodType.points[i].second;
+				total += rules.surrounding[cstate] * weight;
 			} else {
-				total += static_cast<float>(rules.sv_surrounding[cstate])*SimState::neighborhoodType.points[i].second;
+				total += static_cast<float>(rules.sv_surrounding[cstate]) * weight;
 			}
 		} else {
 			// out of bounds
