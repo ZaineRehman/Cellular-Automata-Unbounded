@@ -16,6 +16,7 @@
 #include "util.hpp"
 #include "sim.hpp"
 #include "gui.hpp"
+#include "threadPool.hpp"
 
 
 /*
@@ -221,21 +222,36 @@ int main() {
 		Timings::generationCalc_start = std::chrono::steady_clock::now();
 		if (SimState::frameDelay == 0 && SimState::paused != 0) {
 			// calculate next generation then render
-			std::vector<std::thread> threads {};
+			#ifndef USE_THREAD_POOL
+				std::vector<std::thread> threads {};
+			#endif
 
 			// chunks are horizontal slices
 			int yChunkSize = SimState::cellsHeight / SimState::numThreads;
 			int overflow = SimState::cellsHeight % SimState::numThreads;
 
 			for (size_t t = 0; t < SimState::numThreads; ++t) {
-				threads.push_back(std::thread(doCellCalc, 
-					yChunkSize*t, yChunkSize*(t+1) + (t == SimState::numThreads-1 ? overflow : 0), 
-					0, SimState::cellsWidth
-				));
+				#ifdef USE_THREAD_POOL
+					SimState::threadPool.addTask(
+						t, 
+						yChunkSize*t, 
+						yChunkSize*(t+1) + (t == SimState::numThreads-1 ? overflow : 0), 
+						0, 
+						SimState::cellsWidth
+					);
+				#else
+					threads.push_back(std::thread(doCellCalc, 
+						yChunkSize*t, yChunkSize*(t+1) + (t == SimState::numThreads-1 ? overflow : 0), 
+						0, SimState::cellsWidth
+					));
+				#endif
 			}
 
-			for (std::thread& t : threads) t.join();
-
+			#ifdef USE_THREAD_POOL
+				SimState::threadPool.doTasksAndWait();
+			#else
+				for (std::thread& t : threads) t.join();
+			#endif
 			SimState::cellMap.swap(SimState::newMap);
 
 			if (SimState::paused > 0) SimState::paused--;

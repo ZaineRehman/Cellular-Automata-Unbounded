@@ -14,6 +14,7 @@ public:
 	SDL_Renderer* renderer;
 
 	bool compactStates = false;
+	bool tenthInc = false;
 	
 	int currX = 0, currY = 0;
 
@@ -35,6 +36,7 @@ public:
 
 		ImGui::CreateContext();
 		ImGui::StyleColorsDark();
+		//setStyle();
 
 		ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
 		ImGui_ImplSDLRenderer3_Init(renderer);
@@ -46,6 +48,7 @@ public:
 
 		ImGui::CreateContext();
 		ImGui::StyleColorsDark();
+		//setStyle();
 
 		ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
 		ImGui_ImplSDLRenderer3_Init(renderer);
@@ -85,13 +88,16 @@ public:
 						ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg
 					)) {
 						// headers
-						ImGui::TableSetupColumn("Surv. min", ImGuiTableColumnFlags_WidthFixed, 85.0f);
-						ImGui::TableSetupColumn("Surv. max", ImGuiTableColumnFlags_WidthFixed, 85.0f);
-						ImGui::TableSetupColumn("Repr. min", ImGuiTableColumnFlags_WidthFixed, 85.0f);
-						ImGui::TableSetupColumn("Repr. max", ImGuiTableColumnFlags_WidthFixed, 85.0f);
-						ImGui::TableSetupColumn("Bounds", ImGuiTableColumnFlags_WidthFixed, 85.0f);
+						#define elmWidth1 108.0f
+						#define elmWidth2 55.0f
+
+						ImGui::TableSetupColumn("Surv. min", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
+						ImGui::TableSetupColumn("Surv. max", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
+						ImGui::TableSetupColumn("Repr. min", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
+						ImGui::TableSetupColumn("Repr. max", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
+						ImGui::TableSetupColumn("Bounds", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
 						ImGui::TableSetupColumn("Jump", ImGuiTableColumnFlags_WidthFixed, 35.0f);
-						ImGui::TableSetupColumn("Surround", ImGuiTableColumnFlags_WidthFixed, 165.0f);
+						ImGui::TableSetupColumn("Surround", ImGuiTableColumnFlags_WidthFixed, 210.0f);
 						ImGui::TableSetupColumn("Color", ImGuiTableColumnFlags_WidthFixed, 34.0f);
 
 						ImGui::TableHeadersRow();
@@ -104,123 +110,98 @@ public:
 
 							// minToSurvive
 							ImGui::TableSetColumnIndex(0);
+							ImGui::SetNextItemWidth(elmWidth2);
 							ImGui::DragFloat("##minToSurvive", &thisRule.minToSurvive, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
-							if (ImGui::ArrowButton("##mtsdown1", ImGuiDir_Left)) {
-								clamp(--thisRule.minToSurvive, SimState::minRuleVal, SimState::maxRuleVal);
-							}
 							ImGui::SameLine();
-							ImGui::Text("±1.0");
-							ImGui::SameLine();
-							if (ImGui::ArrowButton("##mtsup1", ImGuiDir_Right)) {
-								clamp(++thisRule.minToSurvive, SimState::minRuleVal, SimState::maxRuleVal);
-							}
-							if (ImGui::ArrowButton("##mtsdown.1", ImGuiDir_Left)) {
-								thisRule.minToSurvive -= 0.1f;
+							ImGui::PushID("##mtsdown");
+							if (ImGui::Button("-")) {
+								thisRule.minToSurvive -= tenthInc ? 0.1f : 1.0f;
 								clamp(thisRule.minToSurvive, SimState::minRuleVal, SimState::maxRuleVal);
 							}
+							ImGui::PopID();
 							ImGui::SameLine();
-							ImGui::Text("±0.1");
-							ImGui::SameLine();
-							if (ImGui::ArrowButton("##mtsup.1", ImGuiDir_Right)) {
-								thisRule.minToSurvive += 0.1f;
+							ImGui::PushID("##mtsup");
+							if (ImGui::Button("+")) {
+								thisRule.minToSurvive += tenthInc ? 0.1f : 1.0f;
 								clamp(thisRule.minToSurvive, SimState::minRuleVal, SimState::maxRuleVal);
 							}
+							ImGui::PopID();
 
 							// minToDie
 							ImGui::TableSetColumnIndex(1);
+							ImGui::SetNextItemWidth(elmWidth2);
 							ImGui::DragFloat("##minToDie", &thisRule.minToDie, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
-							if (ImGui::ArrowButton("##mtddown1", ImGuiDir_Left)) {
-								clamp(--thisRule.minToDie, SimState::minRuleVal, SimState::maxRuleVal);
-							}
 							ImGui::SameLine();
-							ImGui::Text("±1.0");
-							ImGui::SameLine();
-							if (ImGui::ArrowButton("##mtdup1", ImGuiDir_Right)) {
-								clamp(++thisRule.minToDie, SimState::minRuleVal, SimState::maxRuleVal);
-							}
-							if (ImGui::ArrowButton("##mtddown.1", ImGuiDir_Left)) {
-								thisRule.minToDie -= 0.1f;
+							ImGui::PushID("##mtddown");
+							if (ImGui::Button("-")) {
+								thisRule.minToDie -= tenthInc ? 0.1f : 1.0f;
 								clamp(thisRule.minToDie, SimState::minRuleVal, SimState::maxRuleVal);
 							}
+							ImGui::PopID();
 							ImGui::SameLine();
-							ImGui::Text("±0.1");
-							ImGui::SameLine();
-							if (ImGui::ArrowButton("##mtdup.1", ImGuiDir_Right)) {
-								thisRule.minToDie += 0.1f;
+							ImGui::PushID("##mtdup");
+							if (ImGui::Button("+")) {
+								thisRule.minToDie += tenthInc ? 0.1f : 1.0f;
 								clamp(thisRule.minToDie, SimState::minRuleVal, SimState::maxRuleVal);
 							}
+							ImGui::PopID();
 
 							// minForReproduction
 							ImGui::TableSetColumnIndex(2);
+							ImGui::SetNextItemWidth(elmWidth2);
 							ImGui::DragFloat("##minForReproduction", &thisRule.minForReproduction, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
-							if (ImGui::ArrowButton("##mfrdown1", ImGuiDir_Left)) {
-								clamp(--thisRule.minForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
-							}
 							ImGui::SameLine();
-							ImGui::Text("±1.0");
-							ImGui::SameLine();
-							if (ImGui::ArrowButton("##mfrup1", ImGuiDir_Right)) {
-								clamp(++thisRule.minForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
-							}
-							if (ImGui::ArrowButton("##mfrdown.1", ImGuiDir_Left)) {
-								thisRule.minForReproduction -= 0.1f;
+							ImGui::PushID("##mfrdown");
+							if (ImGui::Button("-")) {
+								thisRule.minForReproduction -= tenthInc ? 0.1f : 1.0f;
 								clamp(thisRule.minForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
 							}
+							ImGui::PopID();
 							ImGui::SameLine();
-							ImGui::Text("±0.1");
-							ImGui::SameLine();
-							if (ImGui::ArrowButton("##mfrup.1", ImGuiDir_Right)) {
-								thisRule.minForReproduction += 0.1f;
+							ImGui::PushID("##mfrup");
+							if (ImGui::Button("+")) {
+								thisRule.minForReproduction += tenthInc ? 0.1f : 1.0f;
 								clamp(thisRule.minForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
 							}
+							ImGui::PopID();
 
 							// maxForReproduction
 							ImGui::TableSetColumnIndex(3);
+							ImGui::SetNextItemWidth(elmWidth2);
 							ImGui::DragFloat("##maxForReproduction", &thisRule.maxForReproduction, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
-							if (ImGui::ArrowButton("##mxfrdown1", ImGuiDir_Left)) {
-								clamp(--thisRule.maxForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
-							}
 							ImGui::SameLine();
-							ImGui::Text("±1.0");
-							ImGui::SameLine();
-							if (ImGui::ArrowButton("##mxfrup1", ImGuiDir_Right)) {
-								clamp(++thisRule.maxForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
-							}
-							if (ImGui::ArrowButton("##mxfrdown.1", ImGuiDir_Left)) {
-								thisRule.maxForReproduction -= 0.1f;
+							ImGui::PushID("##mxfrdown");
+							if (ImGui::Button("-")) {
+								thisRule.maxForReproduction -= tenthInc ? 0.1f : 1.0f;
 								clamp(thisRule.maxForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
 							}
+							ImGui::PopID();
 							ImGui::SameLine();
-							ImGui::Text("±0.1");
-							ImGui::SameLine();
-							if (ImGui::ArrowButton("##mxfrup.1", ImGuiDir_Right)) {
-								thisRule.maxForReproduction += 0.1f;
+							ImGui::PushID("##mxfrup");
+							if (ImGui::Button("+")) {
+								thisRule.maxForReproduction += tenthInc ? 0.1f : 1.0f;
 								clamp(thisRule.maxForReproduction, SimState::minRuleVal, SimState::maxRuleVal);
 							}
+							ImGui::PopID();
 
 							// outOfBounds
 							ImGui::TableSetColumnIndex(4);
+							ImGui::SetNextItemWidth(elmWidth2);
 							ImGui::DragFloat("##outOfBounds", &thisRule.outOfBounds, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
-							if (ImGui::ArrowButton("##oobdown1", ImGuiDir_Left)) {
-								clamp(--thisRule.outOfBounds, SimState::minRuleVal, SimState::maxRuleVal);
-							}
 							ImGui::SameLine();
-							ImGui::Text("±1.0");
-							ImGui::SameLine();
-							if (ImGui::ArrowButton("##oobup1", ImGuiDir_Right)) {
-								clamp(++thisRule.outOfBounds, SimState::minRuleVal, SimState::maxRuleVal);
-							}
-							if (ImGui::ArrowButton("##oobdown.1", ImGuiDir_Left)) {
-								thisRule.outOfBounds -= 0.1f;
+							ImGui::PushID("##oobdown");
+							if (ImGui::Button("-")) {
+								thisRule.outOfBounds -= tenthInc ? 0.1f : 1.0f;
 								clamp(thisRule.outOfBounds, SimState::minRuleVal, SimState::maxRuleVal);
 							}
+							ImGui::PopID();
 							ImGui::SameLine();
-							ImGui::Text("±0.1");
-							ImGui::SameLine();
-							if (ImGui::ArrowButton("##oobup.1", ImGuiDir_Right)) {
-								thisRule.outOfBounds += 0.1f;
+							ImGui::PushID("##oobup");
+							if (ImGui::Button("+")) {
+								thisRule.outOfBounds += tenthInc ? 0.1f : 1.0f;
 								clamp(thisRule.outOfBounds, SimState::minRuleVal, SimState::maxRuleVal);
 							}
+							ImGui::PopID();
 
 							// explicitJump
 							ImGui::TableSetColumnIndex(5);
@@ -230,7 +211,7 @@ public:
 							ImGui::TableSetColumnIndex(6);
 							ImGui::BeginChild(
 								"Surrounding",
-								ImVec2(150, 120),
+								ImVec2(215, 75),
 								ImGuiChildFlags_Borders, 
 								ImGuiWindowFlags_AlwaysVerticalScrollbar
 							);
@@ -239,36 +220,27 @@ public:
 
 								ImGui::Text("State %zu:", s);
 								ImGui::SameLine();
-								ImGui::SetNextItemWidth(45.0f);
+								ImGui::SetNextItemWidth(75.0f);
 								ImGui::DragFloat("##surrounding", &thisRule.surrounding[s], 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
 								
-								if (ImGui::ArrowButton(("##lsurr"+std::to_string(s)).c_str(), ImGuiDir_Left)) {
-									clamp(--thisRule.surrounding[s], SimState::minRuleVal, SimState::maxRuleVal);
-								}
 								ImGui::SameLine();
-								//ImGui::Text("±1.0");
-								ImGui::SameLine();
-								if (ImGui::ArrowButton(("##rsurr"+std::to_string(s)).c_str(), ImGuiDir_Right)) {
-									clamp(++thisRule.surrounding[s], SimState::minRuleVal, SimState::maxRuleVal);
-								}
-								ImGui::SameLine();
-								ImGui::Text(" ");
-								ImGui::SameLine();
-								if (ImGui::ArrowButton(("##lsurr2"+std::to_string(s)).c_str(), ImGuiDir_Left)) {
-									thisRule.surrounding[s] -= 0.1;
+								ImGui::PushID("##surrdown");
+								if (ImGui::Button("-")) {
+									thisRule.surrounding[s] -= tenthInc ? 0.1f : 1.0f;
 									clamp(thisRule.surrounding[s], SimState::minRuleVal, SimState::maxRuleVal);
 								}
-								ImGui::SameLine();
-								//ImGui::Text("±0.1");
-								ImGui::SameLine();
-								if (ImGui::ArrowButton(("##rsurr2"+std::to_string(s)).c_str(), ImGuiDir_Right)) {
-									thisRule.surrounding[s] += 0.1;
-									clamp(thisRule.surrounding[s], SimState::minRuleVal, SimState::maxRuleVal);
-								}
-
 								ImGui::PopID();
-							}
-							ImGui::EndChild();
+								ImGui::SameLine();
+								ImGui::PushID("##surrup");
+								if (ImGui::Button("+")) {
+									thisRule.surrounding[s] += tenthInc ? 0.1f : 1.0f;
+									clamp(thisRule.surrounding[s], SimState::minRuleVal, SimState::maxRuleVal);
+								}
+								ImGui::PopID();
+
+									ImGui::PopID();
+								}
+								ImGui::EndChild();
 
 							// convert RGBA_t into array
 							float color[3] {
@@ -399,8 +371,8 @@ public:
 				static const char* modes[] = {"Range-Based", "Set-Value"};
 				ImGui::Combo("Simulation Mode", &SimState::simMode, modes, IM_ARRAYSIZE(modes));
 				ImGui::SameLine(0.0f, 80.0f);
-				ImGui::Checkbox("Compact Mode", &compactStates);
-
+				ImGui::Checkbox("Increment by 0.1", &tenthInc);
+				
 				static const char* hoods[] = {"Moore", "Decayed", "Decayed (less)", "Von Neumann", "Carved"};
 				static int chosenSimMode = 0;
 				if (ImGui::Combo("Neighborhood", &chosenSimMode, hoods, IM_ARRAYSIZE(hoods))) {
@@ -412,6 +384,8 @@ public:
 						case 4: SimState::neighborhoodType = Neighborhood::carved;        break;
 					}
 				}
+				ImGui::SameLine(0.0f, 80.0f);
+				ImGui::Checkbox("Compact Mode", &compactStates);
 
 				ImGui::Separator();
 
@@ -583,5 +557,44 @@ public:
 		//SDL_RenderClear(renderer);
 		ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
 		//SDL_RenderPresent(renderer);
+	}
+
+	void setStyle() {
+		// https://github.com/GraphicsProgramming/dear-imgui-styles
+		// ImGuiCol_TabActive -> ImGuiCol_TabSelected
+
+		ImGui::StyleColorsLight();
+		ImGuiStyle& style = ImGui::GetStyle();
+		ImVec4* colors = style.Colors;
+
+		style.WindowRounding = 0.0f;
+		style.FrameRounding = 0.0f;
+		style.TabRounding = 0.0f;
+		style.WindowBorderSize = 1.0f;
+		style.FrameBorderSize = 1.0f;
+
+		constexpr ImVec4 kBlack = ImVec4(0.000f, 0.000f, 0.000f, 1.000f);
+		constexpr ImVec4 kTeal = ImVec4(0.000f, 0.502f, 0.502f, 1.000f);
+		constexpr ImVec4 kAqua = ImVec4(0.000f, 1.000f, 1.000f, 1.000f);
+		constexpr ImVec4 kSilver = ImVec4(0.753f, 0.753f, 0.753f, 1.000f);
+		constexpr ImVec4 kWhite = ImVec4(1.000f, 1.000f, 1.000f, 1.000f);
+
+		colors[ImGuiCol_Text] = kBlack;
+		colors[ImGuiCol_WindowBg] = kSilver;
+		colors[ImGuiCol_FrameBg] = kWhite;
+		colors[ImGuiCol_TitleBg] = kTeal;
+		colors[ImGuiCol_TitleBgActive] = kAqua;
+		colors[ImGuiCol_Border] = kBlack;
+		colors[ImGuiCol_Button] = kTeal;
+		colors[ImGuiCol_ButtonHovered] = kAqua;
+		colors[ImGuiCol_ButtonActive] = kBlack;
+		colors[ImGuiCol_Header] = colors[ImGuiCol_Button];
+		colors[ImGuiCol_HeaderHovered] = colors[ImGuiCol_ButtonHovered];
+		colors[ImGuiCol_HeaderActive] = colors[ImGuiCol_ButtonActive];
+		colors[ImGuiCol_SliderGrab] = kTeal;
+		colors[ImGuiCol_SliderGrabActive] = kAqua;
+		colors[ImGuiCol_Tab] = kSilver;
+		colors[ImGuiCol_TabHovered] = kTeal;
+		colors[ImGuiCol_TabSelected] = kWhite;
 	}
 };

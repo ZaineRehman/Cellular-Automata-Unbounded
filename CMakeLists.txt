@@ -26,6 +26,7 @@ add_executable(CellularAutomataUnbounded
 	${CMAKE_CURRENT_SOURCE_DIR}/src/cell.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/sim.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/src/input.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/src/threadPool.cpp
 
 	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui_draw.cpp

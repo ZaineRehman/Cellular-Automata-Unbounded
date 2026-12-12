@@ -9,6 +9,10 @@
 
 #include "render.hpp"
 #include "cell.hpp"
+#include "threadPool.hpp"
+
+
+#define USE_THREAD_POOL
 
 
 struct SimState {
@@ -31,8 +35,8 @@ struct SimState {
 	static inline double fps = 60.0;
 	
 	static inline size_t numThreads = 16;
-	static inline size_t minThreads = 1;
-	static inline size_t maxThreads = 32;
+	static inline const size_t minThreads = 1;
+	static inline const size_t maxThreads = 32;
 	
 	static inline size_t pixelsPerCell = 3;
 	
@@ -100,6 +104,10 @@ struct SimState {
 
 	static inline SDL_Window* mainWindow;
 	static inline SDL_Window* guiWindow;
+
+	#ifdef USE_THREAD_POOL
+		static inline ThreadPool threadPool {numThreads};
+	#endif
 };
 
 
