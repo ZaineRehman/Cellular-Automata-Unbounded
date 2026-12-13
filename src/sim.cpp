@@ -126,9 +126,41 @@ int getSurrounding(const Point& point, const std::vector<Cell>& cells, const Rul
 
 
 void readFileIntoRules(std::vector<Rules>& rules, const std::string& path) {
+	/*
+	 * Any empty lines or lines starting with "/", ignore
+	 * 
+	 * First line: 
+	 * 		"m,s"  -->  m = sim mode, s = number of states
+	 * 
+	 * FOR SIM MODE 1: next lines (not counting ignored lines) - s number of state descriptions SPLIT ON SPACES
+	 * 
+	 * 		survMin survMax   reprMin reprMax   bounds   jump   surr1 surr2 ... surrN   R G B
+	 * 		survMin survMax   reprMin reprMax   bounds   jump   surr1 surr2 ... surrN   R G B
+	 * 		survMin survMax   reprMin reprMax   bounds   jump   surr1 surr2 ... surrN   R G B
+	 * 		...
+	 * 
+	 * FOR SIM MODE 2: next lines (yada yada same shit): 
+	 * 
+	 * 		B(birth vals) / S(surv vals)   bounds   jump   surr1 surr2 ... surrN   R G B
+	 * 		B(birth vals) / S(surv vals)   bounds   jump   surr1 surr2 ... surrN   R G B
+	 * 		B(birth vals) / S(surv vals)   bounds   jump   surr1 surr2 ... surrN   R G B
+	 * 		...
+	 * 
+	 * Optional, after all: 
+	 * 		"noise"  -->  signifies custom-set noise values
+	 * 		triggerVal  minVal  maxVal
+	 * 
+	 * 
+	**/
 	std::ifstream file(path);
 
-	for (std::string line; std::getline(file, line);) {
+	std::vector<Rules> newRules {};
+	std::vector<RGBA_t> newColors {};
+	std::vector<RandomRule> newNoise {};
 
+	int foundSimMode, foundNumStates;
+
+	for (std::string line; std::getline(file, line);) {
+		
 	}
 }

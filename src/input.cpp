@@ -11,7 +11,7 @@
 #include "sim.hpp"
 
 
-void Inputs::handleMouseEvents(float& mouseX, float& mouseY, uint32_t& mouseState) {
+void Inputs::handleMouseEvents(SDL_Event& event, float& mouseX, float& mouseY, uint32_t& mouseState) {
 	if (mouseState & SDL_BUTTON_LMASK || mouseState & SDL_BUTTON_RMASK) {
 		if (mouseX >= 0 && mouseX < SimState::screenWidth && mouseY >= 0 && mouseY < SimState::screenHeight) {
 			int mouseRelX = mouseX / SimState::pixelsPerCell;
@@ -58,6 +58,11 @@ void Inputs::handleMouseEvents(float& mouseX, float& mouseY, uint32_t& mouseStat
 			}  // yikes, you could get lost in these
 		}      // (used to be more, too)
 	}
+	if (event.type == SDL_EVENT_MOUSE_WHEEL) {
+		SimState::mouseRadius += static_cast<int>(event.wheel.y);
+		// TODO magic number yet again
+		clamp(SimState::mouseRadius, 1, 32);
+	}
 }
 
 
@@ -80,7 +85,7 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 			float mouseX, mouseY;
 			// we gonna do mouse first lol
 			uint32_t mouseState = SDL_GetMouseState(&mouseX, &mouseY);
-			Inputs::handleMouseEvents(mouseX, mouseY, mouseState);
+			Inputs::handleMouseEvents(event, mouseX, mouseY, mouseState);
 		}
 
 		if (event.type == SDL_EVENT_KEY_DOWN) {

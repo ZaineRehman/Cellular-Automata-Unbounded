@@ -44,23 +44,6 @@ bool isIn(const T& list, const U& item) {
 	return false;
 }
 
-inline std::vector<std::string> splitString(const std::string& str, const std::vector<char>& delim) {
-	std::vector<std::string> splits{};
-
-	std::string built = "";
-	for (size_t i = 0; i < str.size(); ++i) {
-		if (isIn(delim, str[i])) {
-			splits.push_back(built);
-			built = "";
-		} else {
-			built += str[i];
-		}
-	}
-	splits.push_back(built);
-
-	return splits;
-}
-
 
 // inclusive
 template <typename T>
@@ -85,4 +68,54 @@ constexpr T max(const T& num1, const T& num2) {
 template <typename T>
 constexpr T min(const T& num1, const T& num2) {
 	return num1 < num2 ? num1 : num2;
+}
+
+
+inline std::vector<std::string> splitString(const std::string& str, char delim) {
+	std::vector<std::string> split {};
+	size_t lastDelim = 0;
+
+	size_t i;
+	for (i = 0; i < str.size(); ++i) {
+		if (str[i] == delim) {
+			// add substring into split
+			// although not if empty
+			if (i != lastDelim) {
+				split.push_back(str.substr(lastDelim, i-lastDelim));
+			}
+			
+			lastDelim = i+1;
+		}
+	}
+
+	// add in final
+	if (i != lastDelim) {
+		split.push_back(str.substr(lastDelim, i-lastDelim));
+	}
+	
+	return split;
+}
+inline std::vector<std::string> splitString(const std::string& str, const std::string& delims) {
+	std::vector<std::string> split {};
+	size_t lastDelim = 0;
+
+	size_t i;
+	for (i = 0; i < str.size(); ++i) {
+		if (isIn(delims, str[i])) {
+			// add substring into split
+			// although not if empty
+			if (i != lastDelim) {
+				split.push_back(str.substr(lastDelim, i-lastDelim));
+			}
+			
+			lastDelim = i+1;
+		}
+	}
+
+	// add in final
+	if (i != lastDelim) {
+		split.push_back(str.substr(lastDelim, i-lastDelim));
+	}
+	
+	return split;
 }

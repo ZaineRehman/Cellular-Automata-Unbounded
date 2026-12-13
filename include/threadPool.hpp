@@ -6,29 +6,7 @@
 #include <condition_variable>
 
 
-/*
-// calculate next generation then render
-std::vector<std::thread> threads {};
-
-// chunks are horizontal slices
-int yChunkSize = SimState::cellsHeight / SimState::numThreads;
-int overflow = SimState::cellsHeight % SimState::numThreads;
-
-for (size_t t = 0; t < SimState::numThreads; ++t) {
-	threads.push_back(std::thread(doCellCalc, 
-		yChunkSize*t, yChunkSize*(t+1) + (t == SimState::numThreads-1 ? overflow : 0), 
-		0, SimState::cellsWidth
-	));
-}
-
-for (std::thread& t : threads) t.join();
-
-SimState::cellMap.swap(SimState::newMap);
-
-if (SimState::paused > 0) SimState::paused--;
-*/
-
-
+// if you call methods in the wrong order you are fucked
 class ThreadPool {
 public:
 	struct TaskInfo {
@@ -66,11 +44,11 @@ public:
 	~ThreadPool() {
 		// little 3 step process we got going on here
 
-		for (size_t i = 0; i < workingThreads; ++i) threadsGoing[i] = false;
+		for (size_t i = 0; i < workingThreads; ++i) threadsGoing[i] = false;  // 1
 
-		cv.notify_all();
+		cv.notify_all();  // 2
 
-		for (auto& t : threads) t.join();
+		for (auto& t : threads) t.join();  // 3
 	}
 
 

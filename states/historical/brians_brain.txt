@@ -1,6 +1,6 @@
 0,3
 
-c https://en.wikipedia.org/wiki/Brian's_Brain
+/ https://en.wikipedia.org/wiki/Brian's_Brain
 
 -1.0 -1.0   -1.0 -1.0    0.0   -1    0.0  0.0  1.0      0   0   0
  8.0  8.0   -1.0 -1.0    0.0   -1    0.0  0.0  0.0      0   0 255

@@ -271,7 +271,7 @@ public:
 						ImGui::TableSetupColumn("Reproduce", ImGuiTableColumnFlags_WidthFixed, 85.0f);
 						ImGui::TableSetupColumn("Bounds", ImGuiTableColumnFlags_WidthFixed, 60.0f);
 						ImGui::TableSetupColumn("Jump", ImGuiTableColumnFlags_WidthFixed, 35.0f);
-						ImGui::TableSetupColumn("Surround", ImGuiTableColumnFlags_WidthFixed, 140.0f);
+						ImGui::TableSetupColumn("Surround", ImGuiTableColumnFlags_WidthFixed, 184.0f);
 						ImGui::TableSetupColumn("Color", ImGuiTableColumnFlags_WidthFixed, 34.0f);
 
 						ImGui::TableHeadersRow();
@@ -322,7 +322,7 @@ public:
 							ImGui::TableSetColumnIndex(4);
 							ImGui::BeginChild(
 								"Surrounding", 
-								ImVec2(0, 120), 
+								ImVec2(0, 85), 
 								ImGuiChildFlags_Borders, 
 								ImGuiWindowFlags_AlwaysVerticalScrollbar
 							);
@@ -332,17 +332,22 @@ public:
 								ImGui::Text("State %zu:", s);
 								ImGui::SameLine();
 								ImGui::SetNextItemWidth(45.0f);
-								ImGui::DragInt("##surrounding", &thisRule.sv_surrounding[s], 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+								ImGui::DragInt("##surrounding", &thisRule.sv_surrounding[s], 0.1f, (int)SimState::minRuleVal, (int)SimState::maxRuleVal);
 								
-								if (ImGui::ArrowButton(("##lsurr"+std::to_string(s)).c_str(), ImGuiDir_Left)) {
-									clamp(--thisRule.sv_surrounding[s], (int)SimState::minRuleVal, (int)SimState::maxRuleVal);
-								}
 								ImGui::SameLine();
-								//ImGui::Text("±1.0");
-								ImGui::SameLine();
-								if (ImGui::ArrowButton(("##rsurr"+std::to_string(s)).c_str(), ImGuiDir_Right)) {
-									clamp(++thisRule.sv_surrounding[s], (int)SimState::minRuleVal, (int)SimState::maxRuleVal);
+								ImGui::PushID("##surrdown");
+								if (ImGui::Button("-")) {
+									thisRule.sv_surrounding[s] -= tenthInc ? 0.1f : 1.0f;
+									clamp(thisRule.sv_surrounding[s], (int)SimState::minRuleVal, (int)SimState::maxRuleVal);
 								}
+								ImGui::PopID();
+								ImGui::SameLine();
+								ImGui::PushID("##surrup");
+								if (ImGui::Button("+")) {
+									thisRule.sv_surrounding[s] += tenthInc ? 0.1f : 1.0f;
+									clamp(thisRule.sv_surrounding[s], (int)SimState::minRuleVal, (int)SimState::maxRuleVal);
+								}
+								ImGui::PopID();
 
 								ImGui::PopID();
 							}
@@ -425,6 +430,7 @@ public:
 							rule.surrounding.pop_back();
 							rule.sv_surrounding.pop_back();
 						}
+						// nobody else will ever read this comment
 
 						// destroy all of those cells
 						for (Cell& cell : SimState::cellMap) {
@@ -443,7 +449,7 @@ public:
 				if (SimState::mouseFillMethod == 0) {
 					ImGui::SliderInt("Manual Fill State", &SimState::manualFillState, 0, (int)SimState::rules.size()-1);
 				}
-				ImGui::SliderInt("Mouse Radius", &SimState::mouseRadius, 0, 32);
+				ImGui::SliderInt("Mouse Radius (scroll)", &SimState::mouseRadius, 0, 32);
 				
 				if (ImGui::Button("Randomize")) {
 					for (size_t x = 0; x < SimState::cellsWidth; ++x) {
@@ -483,9 +489,9 @@ public:
 						}
 						ImGui::SameLine();
 						ImGui::Text(("State " + std::to_string(i)).c_str());
-						ImGui::SliderFloat("##trigger", &ts.trigger, 0.0f, 20.0f);
-						ImGui::SliderFloat("##min", &ts.min, SimState::minRuleVal/2, SimState::maxRuleVal/2);
-						ImGui::SliderFloat("##max", &ts.max, SimState::minRuleVal/2, SimState::maxRuleVal/2);
+						ImGui::SliderFloat("Chance", &ts.trigger, 0.0f, 10.0f);
+						ImGui::SliderFloat("Min val", &ts.min, SimState::minRuleVal/2, SimState::maxRuleVal/2);
+						ImGui::SliderFloat("Max val", &ts.max, SimState::minRuleVal/2, SimState::maxRuleVal/2);
 						if (ts.min > ts.max) ts.min = ts.max;
 
 
@@ -531,13 +537,15 @@ public:
 				ImGui::Text("Render/Present: %.2f%%", Timings::elapsed_renderPresent / Timings::elapsed_total * 100.0f);
 				ImGui::ProgressBar(Timings::elapsed_renderPresent / Timings::elapsed_total, ImVec2(-10, 15));
 
-				ImGui::SliderScalar(
+				if (ImGui::SliderScalar(
 					"Threads", 
 					sizeof(size_t) == sizeof(int64_t) ? ImGuiDataType_U64 : ImGuiDataType_U64, 
 					&SimState::numThreads, 
 					&SimState::minThreads, 
 					&SimState::maxThreads
-				);
+				)) {
+					SimState::threadPool.updateThreadAmount(SimState::numThreads);
+				}
 
 				ImGui::EndTabItem();
 			}
