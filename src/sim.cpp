@@ -31,23 +31,23 @@ void doCellCalc(
 				float outcome = getNeighboringValues(point, local);
 
 				// calculate noise
-				if ((static_cast<float>(getRand())/INT32_MAX) * 100.0f < rndlocal.trigger) {
+				if ((static_cast<float>(getRand())/static_cast<float>(INT32_MAX)) * 100.0f < rndlocal.trigger) {
 					// passed trigger
-					outcome += (static_cast<float>(getRand())/INT32_MAX) * (rndlocal.max - rndlocal.min) + rndlocal.min;
+					outcome += (static_cast<float>(getRand())/static_cast<float>(INT32_MAX)) * (rndlocal.max - rndlocal.min) + rndlocal.min;
 				}
 
 				if (
 					local.explicitJump != -1 && 
 					(
 						(SimState::simMode == 0 && (outcome < local.minToSurvive || outcome >= local.minToDie)) ||
-						(SimState::simMode == 1 && (!isIn(local.sv_survivalValues, (int)outcome)))
+						(SimState::simMode == 1 && (!isIn(local.sv_survivalValues, static_cast<int>(outcome))))
 					)
 				) {
 					// explicit jump activated
 					SimState::newMap[thisIndex].state = local.explicitJump;
 				} else if (
 					(SimState::simMode == 0 && (outcome < local.minToSurvive)) ||
-					(SimState::simMode == 1 && (!isIn(local.sv_survivalValues, (int)outcome)))
+					(SimState::simMode == 1 && (!isIn(local.sv_survivalValues, static_cast<int>(outcome))))
 				) {
 					// not in survival range; lower state
 					SimState::newMap[thisIndex].state--;
@@ -65,8 +65,8 @@ void doCellCalc(
 				
 				const RandomRule& rndlocal = SimState::randomRules[0];
 				// calculate noise
-				if ((static_cast<float>(getRand())/INT32_MAX) * 100.0f < rndlocal.trigger) {
-					outcome += (static_cast<float>(getRand())/INT32_MAX) * (rndlocal.max - rndlocal.min) + rndlocal.min;
+				if ((static_cast<float>(getRand())/static_cast<float>(INT32_MAX)) * 100.0f < rndlocal.trigger) {
+					outcome += (static_cast<float>(getRand())/static_cast<float>(INT32_MAX)) * (rndlocal.max - rndlocal.min) + rndlocal.min;
 				}
 				
 				// cells regenerate preferring higher states
@@ -77,7 +77,7 @@ void doCellCalc(
 							SimState::newMap[thisIndex] = Cell{r};
 						}
 					} else if (SimState::simMode == 1) {
-						if (isIn(SimState::rules[r].sv_birthValues, (int)outcome)) {
+						if (isIn(SimState::rules[r].sv_birthValues, static_cast<int>(outcome))) {
 							// alive!
 							SimState::newMap[thisIndex] = Cell{r};
 						}

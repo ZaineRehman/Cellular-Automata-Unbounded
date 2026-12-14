@@ -32,6 +32,16 @@ debug: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Debug
 debug: GCC_FLAGS += -g -Wall -Wextra -Wpedantic -march=native
 debug: build
 
+debug_hard: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Debug
+debug_hard: GCC_FLAGS += -g -Wall -Wextra -Wpedantic -march=native  \
+	-Wshadow -Wnon-virtual-dtor -Wold-style-cast \
+	-Wcast-align -Woverloaded-virtual \
+	-Wnull-dereference -Wdouble-promotion -Wformat=2 \
+	-Wimplicit-fallthrough -Wmisleading-indentation \
+	-D_GLIBCXX_ASSERTIONS \
+# -Wsign-conversion -Wconversion
+debug_hard: build
+
 release: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Release
 release: BUILD_FLAGS += --config Release
 release: GCC_FLAGS += -O3 -march=x86-64 -DNDEBUG -s -flto -static-libgcc -static-libstdc++

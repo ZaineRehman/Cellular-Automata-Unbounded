@@ -37,9 +37,9 @@ void Inputs::handleMouseEvents(SDL_Event& event, float& mouseX, float& mouseY, u
 				for (int minRadX = -SimState::mouseRadius; minRadX <= SimState::mouseRadius; ++minRadX) {
 					if (
 						// no static_cast, sue me
-						(mouseRelY+minRadY) >= 0 && (mouseRelY+minRadY) < (int)SimState::cellsHeight 
-						&& (mouseRelX+minRadX) >= 0 && (mouseRelX+minRadX) < (int)SimState::cellsWidth  // screen bounds
-						&& sqrt(pow(minRadX,2) + pow(minRadY,2)) <= (float)SimState::mouseRadius        // radius bounds
+						(mouseRelY+minRadY) >= 0 && (mouseRelY+minRadY) < static_cast<int>(SimState::cellsHeight) 
+						&& (mouseRelX+minRadX) >= 0 && (mouseRelX+minRadX) < static_cast<int>(SimState::cellsWidth)  // screen bounds
+						&& static_cast<float>(sqrt(pow(minRadX,2) + pow(minRadY,2))) <= static_cast<float>(SimState::mouseRadius)        // radius bounds
 					) {
 						// repeated code
 						for (size_t py = 0; py < SimState::pixelsPerCell; ++py) {
@@ -167,27 +167,27 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 						break;
 					
 					case SDLK_Q:  // increase red
-						SimState::stateColors[SimState::edit_stateIndex].r = static_cast<uint8_t>(min((int)SimState::stateColors[SimState::edit_stateIndex].r + 16, 255));
+						SimState::stateColors[SimState::edit_stateIndex].r = static_cast<uint8_t>(min(static_cast<int>(SimState::stateColors[SimState::edit_stateIndex].r) + 16, 255));
 						SimState::presentRules = true;
 						break;
 					case SDLK_W:  // increase green
-						SimState::stateColors[SimState::edit_stateIndex].g = static_cast<uint8_t>(min((int)SimState::stateColors[SimState::edit_stateIndex].g + 16, 255));
+						SimState::stateColors[SimState::edit_stateIndex].g = static_cast<uint8_t>(min(static_cast<int>(SimState::stateColors[SimState::edit_stateIndex].g) + 16, 255));
 						SimState::presentRules = true;
 						break;
 					case SDLK_E:  // increase blue
-						SimState::stateColors[SimState::edit_stateIndex].b = static_cast<uint8_t>(min((int)SimState::stateColors[SimState::edit_stateIndex].b + 16, 255));
+						SimState::stateColors[SimState::edit_stateIndex].b = static_cast<uint8_t>(min(static_cast<int>(SimState::stateColors[SimState::edit_stateIndex].b) + 16, 255));
 						SimState::presentRules = true;
 						break;
 					case SDLK_A:  // decrease red
-						SimState::stateColors[SimState::edit_stateIndex].r = static_cast<uint8_t>(max((int)SimState::stateColors[SimState::edit_stateIndex].r - 16, 0));
+						SimState::stateColors[SimState::edit_stateIndex].r = static_cast<uint8_t>(max(static_cast<int>(SimState::stateColors[SimState::edit_stateIndex].r) - 16, 0));
 						SimState::presentRules = true;
 						break;
 					case SDLK_S:  // decrease green
-						SimState::stateColors[SimState::edit_stateIndex].g = static_cast<uint8_t>(max((int)SimState::stateColors[SimState::edit_stateIndex].g - 16, 0));
+						SimState::stateColors[SimState::edit_stateIndex].g = static_cast<uint8_t>(max(static_cast<int>(SimState::stateColors[SimState::edit_stateIndex].g) - 16, 0));
 						SimState::presentRules = true;
 						break;
 					case SDLK_D:  // decrease blue
-						SimState::stateColors[SimState::edit_stateIndex].b = static_cast<uint8_t>(max((int)SimState::stateColors[SimState::edit_stateIndex].b - 16, 0));
+						SimState::stateColors[SimState::edit_stateIndex].b = static_cast<uint8_t>(max(static_cast<int>(SimState::stateColors[SimState::edit_stateIndex].b) - 16, 0));
 						SimState::presentRules = true;
 						break;
 					
@@ -231,12 +231,12 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 						break;
 					case SDLK_H:  // decrease manual fill state
 						SimState::manualFillState--;
-						clamp(SimState::manualFillState, 0, (int)SimState::rules.size()-1);
+						clamp(SimState::manualFillState, 0, static_cast<int>(SimState::rules.size()-1));
 						SimState::presentRules = true;
 						break;
 					case SDLK_J:  // increase manual fill state
 						SimState::manualFillState++;
-						clamp(SimState::manualFillState, 0, (int)SimState::rules.size()-1);
+						clamp(SimState::manualFillState, 0, static_cast<int>(SimState::rules.size()-1));
 						SimState::presentRules = true;
 						break;
 					
@@ -258,7 +258,7 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 						break;
 					
 					case SDLK_COMMA:  // decrement cell pixel size
-						clamp(--SimState::pixelsPerCell, (size_t)1, (size_t)16);
+						clamp(--SimState::pixelsPerCell, static_cast<size_t>(1), static_cast<size_t>(16));
 						SimState::cellsWidth = SimState::screenWidth/SimState::pixelsPerCell;
 						SimState::cellsHeight = SimState::screenHeight/SimState::pixelsPerCell;
 
@@ -277,7 +277,7 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 
 						break;
 					case SDLK_PERIOD:  // increment cell pixel size
-						clamp(++SimState::pixelsPerCell, (size_t)1, (size_t)16);
+						clamp(++SimState::pixelsPerCell, static_cast<size_t>(1), static_cast<size_t>(16));
 						SimState::cellsWidth = SimState::screenWidth/SimState::pixelsPerCell;
 						SimState::cellsHeight = SimState::screenHeight/SimState::pixelsPerCell;
 
@@ -388,7 +388,7 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 			} else if (SimState::edit_ruleIndex == 5) {
 				// explititJump
 				ruleToEdit.explicitJump += edit_desire;
-				clamp(ruleToEdit.explicitJump, 0, (int)SimState::rules.size()-1);
+				clamp(ruleToEdit.explicitJump, 0, static_cast<int>(SimState::rules.size())-1);
 			} else {
 				// surrounding rules
 				ruleToEdit.surrounding[SimState::edit_ruleIndex-6] += edit_desire;
@@ -397,18 +397,18 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 		} else if (SimState::simMode == 1) {
 			if (SimState::edit_ruleIndex == 0) {
 				// birth values
-				if (isIn(ruleToEdit.sv_birthValues, (int)edit_desire)) {
-					std::erase(ruleToEdit.sv_birthValues, (int)edit_desire);
+				if (isIn(ruleToEdit.sv_birthValues, static_cast<int>(edit_desire))) {
+					std::erase(ruleToEdit.sv_birthValues, static_cast<int>(edit_desire));
 				} else {
-					ruleToEdit.sv_birthValues.push_back((int)edit_desire);
+					ruleToEdit.sv_birthValues.push_back(static_cast<int>(edit_desire));
 					std::sort(ruleToEdit.sv_birthValues.begin(), ruleToEdit.sv_birthValues.end());
 				}
 			} else if (SimState::edit_ruleIndex == 1) {
 				// survival values
-				if (isIn(ruleToEdit.sv_survivalValues, (int)edit_desire)) {
-					std::erase(ruleToEdit.sv_survivalValues, (int)edit_desire);
+				if (isIn(ruleToEdit.sv_survivalValues, static_cast<int>(edit_desire))) {
+					std::erase(ruleToEdit.sv_survivalValues, static_cast<int>(edit_desire));
 				} else {
-					ruleToEdit.sv_survivalValues.push_back((int)edit_desire);
+					ruleToEdit.sv_survivalValues.push_back(static_cast<int>(edit_desire));
 					std::sort(ruleToEdit.sv_survivalValues.begin(), ruleToEdit.sv_survivalValues.end());
 				}
 			} else if (SimState::edit_ruleIndex == 2) {
@@ -418,10 +418,10 @@ void Inputs::handleInputEvents(SDL_Event& event) {
 			} else if (SimState::edit_ruleIndex == 3) {
 				// explititJump
 				ruleToEdit.explicitJump += edit_desire;
-				clamp(ruleToEdit.explicitJump, 0, (int)SimState::rules.size()-1);
+				clamp(ruleToEdit.explicitJump, 0, static_cast<int>(SimState::rules.size())-1);
 			} else if (edit_desire <= 1.0f) {
-				ruleToEdit.sv_surrounding[SimState::edit_ruleIndex-4] += (int)edit_desire;
-				clamp(ruleToEdit.sv_surrounding[SimState::edit_ruleIndex-4], (int)SimState::minRuleVal, (int)SimState::maxRuleVal);
+				ruleToEdit.sv_surrounding[SimState::edit_ruleIndex-4] += static_cast<int>(edit_desire);
+				clamp(ruleToEdit.sv_surrounding[SimState::edit_ruleIndex-4], static_cast<int>(SimState::minRuleVal), static_cast<int>(SimState::maxRuleVal));
 			}
 		}
 

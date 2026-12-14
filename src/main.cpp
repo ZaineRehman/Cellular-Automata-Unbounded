@@ -103,7 +103,7 @@ int main() {
 			system("cls");
 
 			// trust me i need it
-			clamp(SimState::manualFillState, 0, (int)SimState::rules.size()-1);
+			clamp(SimState::manualFillState, 0, static_cast<int>(SimState::rules.size())-1);
 
 			// TODO turn many cout into adding to string, faster cout
 
