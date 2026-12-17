@@ -24,20 +24,27 @@ void doCellCalc(
 			const Point point {x, y};
 
 			// check if cell
-			if (c.state != 0) {
+			if (c.state > 0) {
 				const Rules& local = SimState::rules[c.state];
 				const RandomRule& rndlocal = SimState::randomRules[c.state];
 				// get surrounding cell outcome
 				float outcome = getNeighboringValues(point, local);
 
 				// calculate noise
-				if ((static_cast<float>(getRand())/static_cast<float>(INT32_MAX)) * 100.0f < rndlocal.trigger) {
+				float noise = static_cast<float>(getRand())/static_cast<float>(INT32_MAX);
+				if (noise * 100.0f < rndlocal.trigger) {
 					// passed trigger
-					outcome += (static_cast<float>(getRand())/static_cast<float>(INT32_MAX)) * (rndlocal.max - rndlocal.min) + rndlocal.min;
+					outcome += noise * (rndlocal.max - rndlocal.min) + rndlocal.min;
+				}
+
+				// set-value mode highest value
+				int localSvHigh = 0;
+				if (SimState::simMode == 1 && local.sv_survivalValues.size() > 0) {
+					localSvHigh = local.sv_survivalValues[local.sv_survivalValues.size()-1];
 				}
 
 				if (
-					local.explicitJump != -1 && 
+					local.explicitJump != -1 && local.explicitJump < static_cast<int>(SimState::rules.size()) && 
 					(
 						(SimState::simMode == 0 && (outcome < local.minToSurvive || outcome >= local.minToDie)) ||
 						(SimState::simMode == 1 && (!isIn(local.sv_survivalValues, static_cast<int>(outcome))))
@@ -47,15 +54,28 @@ void doCellCalc(
 					SimState::newMap[thisIndex].state = local.explicitJump;
 				} else if (
 					(SimState::simMode == 0 && (outcome < local.minToSurvive)) ||
-					(SimState::simMode == 1 && (!isIn(local.sv_survivalValues, static_cast<int>(outcome))))
+					(
+						SimState::simMode == 1 && (
+							!isIn(local.sv_survivalValues, static_cast<int>(outcome)) && 
+							// make sure it is LESS than the highest value
+							static_cast<int>(outcome) < localSvHigh
+						)
+					)
 				) {
 					// not in survival range; lower state
 					SimState::newMap[thisIndex].state--;
 				} else if (SimState::simMode == 0 && outcome >= local.minToDie) {
-					// raise state (only possible in range-based sim mode)
+					// raise state
 					SimState::newMap[thisIndex].state++;
 					// state too big? kill it
-					if (SimState::newMap[thisIndex].state == static_cast<int>(SimState::rules.size())) {
+					if (SimState::newMap[thisIndex].state >= static_cast<int>(SimState::rules.size())) {
+						SimState::newMap[thisIndex].state = 0;
+					}
+				} else if (SimState::simMode == 1 && static_cast<int>(outcome) > localSvHigh) {
+					// higher than max value; increment state
+					SimState::newMap[thisIndex].state++;
+					// state too big? kill it
+					if (SimState::newMap[thisIndex].state >= static_cast<int>(SimState::rules.size())) {
 						SimState::newMap[thisIndex].state = 0;
 					}
 				}
@@ -122,6 +142,28 @@ int getSurrounding(const Point& point, const std::vector<Cell>& cells, const Rul
 	}
 
 	return total;
+}
+
+
+void translateRangeToSet(Rules& rule) {
+	std::vector<int> b {};
+	for (int i = static_cast<int>(rule.minForReproduction); i <= static_cast<int>(rule.maxForReproduction); ++i) {
+		b.push_back(i);
+	}
+
+	std::vector<int> s {};
+	for (int i = static_cast<int>(rule.minToSurvive); i < static_cast<int>(rule.minToDie); ++i) {
+		s.push_back(i);
+	}
+
+	std::vector<int> surr {};
+	for (float v : rule.surrounding) {
+		surr.push_back(static_cast<int>(v));
+	}
+
+	rule.sv_birthValues = b;
+	rule.sv_survivalValues = s;
+	rule.sv_surrounding = surr;
 }
 
 

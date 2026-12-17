@@ -92,7 +92,7 @@ public:
 						#define elmWidth2 55.0f
 
 						ImGui::TableSetupColumn("Surv. min", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
-						ImGui::TableSetupColumn("Surv. max", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
+						ImGui::TableSetupColumn("Death min", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
 						ImGui::TableSetupColumn("Repr. min", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
 						ImGui::TableSetupColumn("Repr. max", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
 						ImGui::TableSetupColumn("Bounds", ImGuiTableColumnFlags_WidthFixed, elmWidth1);
@@ -261,6 +261,11 @@ public:
 						ImGui::EndTable();
 					}
 				} else if (SimState::simMode == 1) {
+					if (ImGui::Button("Translate from range-based")) {
+						for (Rules& r : SimState::rules) {
+							translateRangeToSet(r);
+						}
+					}
 					if (ImGui::BeginTable(
 						"Parameters", 
 						6, 
@@ -313,10 +318,14 @@ public:
 							}
 
 							ImGui::TableSetColumnIndex(2);
-							ImGui::DragFloat("##outOfBounds", &thisRule.outOfBounds, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+							if (ImGui::DragFloat("##outOfBounds", &thisRule.outOfBounds, 0.1f, SimState::minRuleVal, SimState::maxRuleVal)) {
+								clamp(thisRule.outOfBounds, SimState::minRuleVal, SimState::maxRuleVal);
+							}
 
 							ImGui::TableSetColumnIndex(3);
-							ImGui::DragInt("##explicitJump", &thisRule.explicitJump, 0.1f, SimState::minRuleVal, SimState::maxRuleVal);
+							if (ImGui::DragInt("##explicitJump", &thisRule.explicitJump, 0.1f, 0, SimState::rules.size()-1)) {
+								clamp(thisRule.explicitJump, 0, static_cast<int>(SimState::rules.size()-1));
+							}
 
 							// annoying ass
 							ImGui::TableSetColumnIndex(4);
@@ -376,7 +385,7 @@ public:
 				static const char* modes[] = {"Range-Based", "Set-Value"};
 				ImGui::Combo("Simulation Mode", &SimState::simMode, modes, IM_ARRAYSIZE(modes));
 				ImGui::SameLine(0.0f, 80.0f);
-				ImGui::Checkbox("Increment by 0.1", &tenthInc);
+				if (SimState::simMode == 0) ImGui::Checkbox("Increment by 0.1", &tenthInc);
 				
 				static const char* hoods[] = {"Moore", "Decayed", "Decayed (less)", "Von Neumann", "Carved"};
 				static int chosenSimMode = 0;
@@ -390,7 +399,7 @@ public:
 					}
 				}
 				ImGui::SameLine(0.0f, 80.0f);
-				ImGui::Checkbox("Compact Mode", &compactStates);
+				if (0) ImGui::Checkbox("Compact Mode", &compactStates);
 
 				ImGui::Separator();
 
@@ -441,16 +450,6 @@ public:
 					clamp(SimState::manualFillState, 0, (int)SimState::rules.size()-1);
 				}
 
-				if (SimState::mouseFillMethod == 0) ImGui::Text("Manual state fill");
-				else if (SimState::mouseFillMethod == 1) ImGui::Text("Random state fill (no 0-state)");
-				else if (SimState::mouseFillMethod == 2) ImGui::Text("Random state fill");
-
-				ImGui::SliderInt("Mouse Fill Method", &SimState::mouseFillMethod, 0, 2);
-				if (SimState::mouseFillMethod == 0) {
-					ImGui::SliderInt("Manual Fill State", &SimState::manualFillState, 0, (int)SimState::rules.size()-1);
-				}
-				ImGui::SliderInt("Mouse Radius (scroll)", &SimState::mouseRadius, 0, 32);
-				
 				if (ImGui::Button("Randomize")) {
 					for (size_t x = 0; x < SimState::cellsWidth; ++x) {
 						for (size_t y = 0; y < SimState::cellsHeight; ++y) {
@@ -464,6 +463,19 @@ public:
 				if (ImGui::Button(SimState::paused == 0 ? "Unpause (space)" : "Pause (space)")) { SimState::paused = SimState::paused == -1 ? 0 : -1; }
 				ImGui::SameLine();
 				if (ImGui::ArrowButton("Advance one", ImGuiDir_Right)) { if (SimState::paused == 0) SimState::paused = 1; }
+
+				ImGui::EndTabItem();
+			}
+			if (ImGui::BeginTabItem("Input")) {
+				if (SimState::mouseFillMethod == 0) ImGui::Text("Manual state fill");
+				else if (SimState::mouseFillMethod == 1) ImGui::Text("Random state fill (no 0-state)");
+				else if (SimState::mouseFillMethod == 2) ImGui::Text("Random state fill");
+
+				ImGui::SliderInt("Mouse Fill Method", &SimState::mouseFillMethod, 0, 2);
+				if (SimState::mouseFillMethod == 0) {
+					ImGui::SliderInt("Manual Fill State", &SimState::manualFillState, 0, (int)SimState::rules.size()-1);
+				}
+				ImGui::SliderInt("Mouse Radius (scroll)", &SimState::mouseRadius, 0, 32);
 
 				ImGui::EndTabItem();
 			}

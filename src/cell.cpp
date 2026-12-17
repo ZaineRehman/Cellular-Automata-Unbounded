@@ -23,12 +23,12 @@ float getNeighboringValues(const Point& point, const Rules& rules) {
 			int cstate = SimState::cellMap[newY*static_cast<int>(SimState::cellsWidth) + newX].state;
 			if (SimState::simMode == 0) {
 				total += rules.surrounding[cstate] * weight;
-			} else {
+			} else if (SimState::simMode == 1) {
 				total += static_cast<float>(rules.sv_surrounding[cstate]) * weight;
 			}
 		} else {
 			// out of bounds
-			total += rules.outOfBounds;
+			total += rules.outOfBounds * weight;
 		}
 	}
 

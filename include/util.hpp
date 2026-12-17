@@ -71,6 +71,30 @@ constexpr T min(const T& num1, const T& num2) {
 }
 
 
+template <typename T>
+T max(const std::vector<T>& vec) {
+	if (vec.empty()) __asm__("nop");  // TODO fuck off
+
+	T highest = vec[0];
+	for (size_t i = 1; i < vec.size(); ++i) {
+		if (vec[i] > highest) highest = vec[i];
+	}
+
+	return highest;
+}
+template <typename T>
+T min(const std::vector<T>& vec) {
+	if (vec.empty()) __asm__("nop");  // TODO fuck off
+
+	T lowest = vec[0];
+	for (size_t i = 1; i < vec.size(); ++i) {
+		if (vec[i] < lowest) lowest = vec[i];
+	}
+
+	return lowest;
+}
+
+
 inline std::vector<std::string> splitString(const std::string& str, char delim) {
 	std::vector<std::string> split {};
 	size_t lastDelim = 0;

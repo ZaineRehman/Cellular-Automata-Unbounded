@@ -37,6 +37,7 @@ void Inputs::handleMouseEvents(SDL_Event& event, float& mouseX, float& mouseY, u
 				for (int minRadX = -SimState::mouseRadius; minRadX <= SimState::mouseRadius; ++minRadX) {
 					if (
 						// no static_cast, sue me
+						// ^^ this is no longer true but im keeping it, sue me
 						(mouseRelY+minRadY) >= 0 && (mouseRelY+minRadY) < static_cast<int>(SimState::cellsHeight) 
 						&& (mouseRelX+minRadX) >= 0 && (mouseRelX+minRadX) < static_cast<int>(SimState::cellsWidth)  // screen bounds
 						&& static_cast<float>(sqrt(pow(minRadX,2) + pow(minRadY,2))) <= static_cast<float>(SimState::mouseRadius)        // radius bounds

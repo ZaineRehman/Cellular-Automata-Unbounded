@@ -1,4 +1,5 @@
 CONFIG_FLAGS := 
+BUILD_NAME := 
 GCC_FLAGS := -std=c++20
 BUILD_FLAGS := --parallel 4
 
@@ -28,59 +29,80 @@ run_r:
 #endif
 
 
+debug: BUILD_NAME = Debug
 debug: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Debug
 debug: GCC_FLAGS += -g -Wall -Wextra -Wpedantic -march=native
 debug: build
 
+# extra warnings and checks
+debug_hard: BUILD_NAME = DebugHard
 debug_hard: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Debug
 debug_hard: GCC_FLAGS += -g -Wall -Wextra -Wpedantic -march=native  \
 	-Wshadow -Wnon-virtual-dtor -Wold-style-cast \
 	-Wcast-align -Woverloaded-virtual \
 	-Wnull-dereference -Wdouble-promotion -Wformat=2 \
 	-Wimplicit-fallthrough -Wmisleading-indentation \
-	-D_GLIBCXX_ASSERTIONS \
+	-D_GLIBCXX_ASSERTIONS
+# -fsanitize=address,undefined -fno-omit-frame-pointer
 # -Wsign-conversion -Wconversion
 debug_hard: build
 
-release: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Release
-release: BUILD_FLAGS += --config Release
-release: GCC_FLAGS += -O3 -march=x86-64 -DNDEBUG -s -flto -static-libgcc -static-libstdc++
-release: build
-ifeq ($(OS), Windows_NT)
-	cd build  &&  cpack -G ZIP
-else 
-	cd build  &&  cpack -G TGZ
-endif
+# generates PGO profiling
+release_generate: BUILD_NAME = ReleaseGenerate
+release_generate: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Release
+release_generate: BUILD_FLAGS += --config Release
+release_generate: GCC_FLAGS += -O3 -march=x86-64-v3 -DNDEBUG -s -flto=auto -static-libgcc -static-libstdc++ \
+							   -fprofile-generate=\"$(CURDIR)/build/pgo\"
+release_generate: build package
 
+# actually uses the PGO profiling
+release_build: BUILD_NAME = Release
+release_build: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Release
+release_build: BUILD_FLAGS += --config Release
+release_build: GCC_FLAGS += -O3 -march=x86-64-v3 -DNDEBUG -s -flto=auto -static-libgcc -static-libstdc++ \
+							-fprofile-use=\"$(CURDIR)/build/pgo\" -fprofile-correction
+release_build: build package
+
+
+#build: 
+#ifeq ($(OS), Windows_NT)
+#	if not exist build mkdir build
+#	cd build  &&  cmake $(CONFIG_FLAGS) -DCMAKE_CXX_FLAGS="$(GCC_FLAGS)" ..  &&  cmake --build . $(BUILD_FLAGS)
+#else
+#	mkdir -p build  &&  cd build  &&  cmake $(CONFIG_FLAGS) -DCMAKE_CXX_FLAGS="$(GCC_FLAGS)" ..  &&  cmake --build . $(BUILD_FLAGS)
+#endif
 
 build: 
+	cmake -E make_directory build/$(BUILD_NAME)
+	cmake -S . -B build/$(BUILD_NAME) $(CONFIG_FLAGS) -DCMAKE_CXX_FLAGS="$(GCC_FLAGS)"
+	cmake --build build/$(BUILD_NAME) $(BUILD_FLAGS)
+
+
+package: build
 ifeq ($(OS), Windows_NT)
-	if not exist build mkdir build
-	cd build  &&  cmake $(CONFIG_FLAGS) -DCMAKE_CXX_FLAGS="$(GCC_FLAGS)" ..  &&  cmake --build . $(BUILD_FLAGS)
-else
-	mkdir -p build  &&  cd build  &&  cmake $(CONFIG_FLAGS) -DCMAKE_CXX_FLAGS="$(GCC_FLAGS)" ..  &&  cmake --build . $(BUILD_FLAGS)
+	cd build/$(BUILD_NAME)  &&  cpack -G ZIP
+else 
+	cd build/$(BUILD_NAME)  &&  cpack -G TGZ
 endif
 
 
-package: 
-	cd build && cpack
-
+#clean: 
+#ifeq ($(OS), Windows_NT)
+#	rmdir /s /q build
+#	rmdir /s /q bin
+#else
+#	rm -rf build bin
+#endif
 
 clean: 
-ifeq ($(OS), Windows_NT)
-	rmdir /s /q build
-	rmdir /s /q bin
-else
-	rm -rf build bin
-endif
-
+	cmake -E rm -rf build bin
 
 get_lines: 
 ifeq ($(OS), Windows_NT)
-	powershell -Command "git ls-files | ForEach-Object { Get-Content \$$_ } | Measure-Object -Line"
+	powershell -NoProfile -Command "git ls-files | ForEach-Object { Get-Content $$_ } | Measure-Object -Line"
 else
-	git ls-files | xargs wc -l
+	git ls-files -z | xargs -0 wc -l
 endif
 
 	
-.PHONY: all debug release build clean run_d run_r run get_lines
+.PHONY: all debug debug_hard release_generate release_build build clean run_d run_r run get_lines package

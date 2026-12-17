@@ -4,8 +4,6 @@
 #include <vector>
 #include <string>
 #include <cmath>
-//#include <unordered_map>
-//#include <unordered_set>
 
 #include <SDL3/SDL.h>
 
@@ -22,6 +20,7 @@
 /*
  * Not a to-do list... just ideas
  * 
+ * [x] thread pool
  * [ ] turmites
  * [ ] cell age color mode
  * [ ] neighbor count color mode
@@ -35,8 +34,10 @@
  * 
  * [x] non-shit UI
  * [x] eliminate rand() calls
+ * [x] switching neighborhoods
+ * [ ] separate tab for mouse inputs
+ * [ ] detachable gui
  * [ ] GUI magic values
- * [ ] switching neighborhoods
  * [ ] custom neighborhoods
  * [ ] import/export rule files
 **/

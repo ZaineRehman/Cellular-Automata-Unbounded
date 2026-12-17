@@ -80,4 +80,8 @@ void doCellCalc(
 );
 
 
+// range based to set-mode based
+void translateRangeToSet(Rules& rule);
+
+
 void readFileIntoRules(std::vector<Rules>& rules, const std::string& path);
