@@ -1,5 +1,6 @@
 CONFIG_FLAGS := 
 BUILD_NAME := 
+BUILD_DIR := 
 GCC_FLAGS := -std=c++20
 BUILD_FLAGS := --parallel 4
 
@@ -10,10 +11,10 @@ ifeq ($(OS), Windows_NT)
 endif
 
 
-all: debug
-
+all: debug_hard
 
 run: run_d
+
 run_d: 
 #ifeq ($(OS), Windows_NT)
 	./bin/Debug/CellularAutomataUnbounded
@@ -30,12 +31,14 @@ run_r:
 
 
 debug: BUILD_NAME = Debug
+debug: BUILD_DIR = bin/Debug
 debug: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Debug
 debug: GCC_FLAGS += -g -Wall -Wextra -Wpedantic -march=native
 debug: build
 
 # extra warnings and checks
 debug_hard: BUILD_NAME = DebugHard
+debug_hard: BUILD_DIR = bin/Debug
 debug_hard: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Debug
 debug_hard: GCC_FLAGS += -g -Wall -Wextra -Wpedantic -march=native  \
 	-Wshadow -Wnon-virtual-dtor -Wold-style-cast \
@@ -47,36 +50,33 @@ debug_hard: GCC_FLAGS += -g -Wall -Wextra -Wpedantic -march=native  \
 # -Wsign-conversion -Wconversion
 debug_hard: build
 
+
 # generates PGO profiling
 release_generate: BUILD_NAME = ReleaseGenerate
+release_generate: BUILD_DIR = bin/Release
 release_generate: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Release
 release_generate: BUILD_FLAGS += --config Release
 release_generate: GCC_FLAGS += -O3 -march=x86-64-v3 -DNDEBUG -s -flto=auto -static-libgcc -static-libstdc++ \
 							   -fprofile-generate=\"$(CURDIR)/build/pgo\"
 release_generate: build package
 
-# actually uses the PGO profiling
+# uses the PGO profiling
 release_build: BUILD_NAME = Release
+release_build: BUILD_DIR = bin/Release
 release_build: CONFIG_FLAGS += -DCMAKE_BUILD_TYPE=Release
 release_build: BUILD_FLAGS += --config Release
-release_build: GCC_FLAGS += -O3 -march=x86-64-v3 -DNDEBUG -s -flto=auto -static-libgcc -static-libstdc++ \
+release_build: GCC_FLAGS += -O3 -march=x86-64-v3 -DNDEBUG -s -flto=auto -static-libgcc -static-libstdc++ -mwindows \
 							-fprofile-use=\"$(CURDIR)/build/pgo\" -fprofile-correction
 release_build: build package
 
+# ShowWindow( GetConsoleWindow(), SW_HIDE );
 
-#build: 
-#ifeq ($(OS), Windows_NT)
-#	if not exist build mkdir build
-#	cd build  &&  cmake $(CONFIG_FLAGS) -DCMAKE_CXX_FLAGS="$(GCC_FLAGS)" ..  &&  cmake --build . $(BUILD_FLAGS)
-#else
-#	mkdir -p build  &&  cd build  &&  cmake $(CONFIG_FLAGS) -DCMAKE_CXX_FLAGS="$(GCC_FLAGS)" ..  &&  cmake --build . $(BUILD_FLAGS)
-#endif
 
-build: 
-	cmake -E make_directory build/$(BUILD_NAME)
-	cmake -S . -B build/$(BUILD_NAME) $(CONFIG_FLAGS) -DCMAKE_CXX_FLAGS="$(GCC_FLAGS)"
-	cmake --build build/$(BUILD_NAME) $(BUILD_FLAGS)
-
+build: setup_dir
+	cmake -E make_directory "$(BUILD_DIR)"
+	cmake -E make_directory "build/$(BUILD_NAME)"
+	cmake -S . -B "build/$(BUILD_NAME)" $(CONFIG_FLAGS) -DCMAKE_CXX_FLAGS="$(GCC_FLAGS)"
+	cmake --build "build/$(BUILD_NAME)" $(BUILD_FLAGS)
 
 package: build
 ifeq ($(OS), Windows_NT)
@@ -85,14 +85,11 @@ else
 	cd build/$(BUILD_NAME)  &&  cpack -G TGZ
 endif
 
+setup_dir: 
+	cmake -E make_directory "$(BUILD_DIR)/states/user"
+	cmake -E copy_directory "states/historical" $(BUILD_DIR)/states/historical"
+	cmake -E copy_directory "states/example" $(BUILD_DIR)/states/example"
 
-#clean: 
-#ifeq ($(OS), Windows_NT)
-#	rmdir /s /q build
-#	rmdir /s /q bin
-#else
-#	rm -rf build bin
-#endif
 
 clean: 
 	cmake -E rm -rf build bin
@@ -105,4 +102,4 @@ else
 endif
 
 	
-.PHONY: all debug debug_hard release_generate release_build build clean run_d run_r run get_lines package
+.PHONY: all debug debug_hard release_generate release_build build package setup_dir clean run_d run_r run get_lines

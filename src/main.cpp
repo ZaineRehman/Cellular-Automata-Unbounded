@@ -15,6 +15,7 @@
 #include "sim.hpp"
 #include "gui.hpp"
 #include "threadPool.hpp"
+#include "file.hpp"
 
 
 /*
@@ -35,6 +36,7 @@
  * [x] non-shit UI
  * [x] eliminate rand() calls
  * [x] switching neighborhoods
+ * [ ] remove editing useless rules
  * [ ] separate tab for mouse inputs
  * [ ] detachable gui
  * [ ] GUI magic values
@@ -45,6 +47,9 @@
 
 
 int main() {
+	// sets the current working directory to where the executable is located
+	setWorkingDir();
+
 	if (0) {
 		outputCellBias(Neighborhood::moore);
 		outputCellBias(Neighborhood::falloff2);

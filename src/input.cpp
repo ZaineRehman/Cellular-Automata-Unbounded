@@ -62,7 +62,7 @@ void Inputs::handleMouseEvents(SDL_Event& event, float& mouseX, float& mouseY, u
 	if (event.type == SDL_EVENT_MOUSE_WHEEL) {
 		SimState::mouseRadius += static_cast<int>(event.wheel.y);
 		// TODO magic number yet again
-		clamp(SimState::mouseRadius, 1, 32);
+		clamp(SimState::mouseRadius, 0, 32);
 	}
 }
 

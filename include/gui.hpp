@@ -7,6 +7,8 @@
 #include "backends/imgui_impl_sdlrenderer3.h"
 #include "misc/cpp/imgui_stdlib.h"
 
+#include "file.hpp"
+
 
 class GUI {
 public: 
@@ -535,6 +537,62 @@ public:
 
 					// black screen
 					for (size_t s = 0; s < SimState::screen.size(); ++s) SimState::screen[s] = RGBA_t{0,0,0,255};
+				}
+
+				ImGui::EndTabItem();
+			}
+			if (ImGui::BeginTabItem("File")) {
+				static int chosenFolder = 0;
+				static int chosenFile = 0;
+
+				static bool refreshFiles = true;
+
+				static const char* folders[] = {"Example", "Historical", "User"};
+				if (ImGui::Combo("State Directory", &chosenFolder, folders, IM_ARRAYSIZE(folders))) {
+					chosenFile = 0;
+				}
+				ImGui::NewLine();
+
+				static std::vector<std::string> filesToChoose {};
+				if (refreshFiles) {
+					// get files to choose from
+					// TODO this seems to just... happen? on its own?
+
+					std::string pathForFiles = "states/";
+					if (chosenFolder == 0) pathForFiles += "example/";
+					else if (chosenFolder == 1) pathForFiles += "historical/";
+					else pathForFiles += "user/";
+
+					filesToChoose = getDirFiles(pathForFiles);
+				}
+
+				if (ImGui::BeginListBox("State File")) {
+					for (size_t i = 0; i < filesToChoose.size(); ++i) {
+						bool selected = chosenFile == i;
+
+						if (ImGui::Selectable(filesToChoose[i].c_str(), selected)) {
+							chosenFile = i;
+						}
+
+						if (selected) ImGui::SetItemDefaultFocus();
+					}
+					ImGui::EndListBox();
+				}
+
+				if (ImGui::Button("Refresh")) {
+					refreshFiles = true;
+				}
+				ImGui::NewLine();
+
+				// this the big one
+				if (ImGui::Button("Import Chosen File")) {
+					std::string filepathstart = "states/";
+
+					if (chosenFolder == 0) filepathstart += "example/";
+					else if (chosenFolder == 1) filepathstart += "historical/";
+					else filepathstart += "user/";
+					
+					readFileIntoRules(filepathstart + filesToChoose[chosenFile]);
 				}
 
 				ImGui::EndTabItem();

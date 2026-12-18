@@ -4,6 +4,7 @@
 #include <vector>
 #include <iomanip>
 #include <sstream>
+#include <filesystem>
 
 
 #define __LOOP_CONCAT_INTERNAL(a, b) a ## b
@@ -142,4 +143,37 @@ inline std::vector<std::string> splitString(const std::string& str, const std::s
 	}
 	
 	return split;
+}
+
+inline std::string wipeString(const std::string& str, const std::string& removeThese) {
+	std::string built = "";
+	
+	for (size_t i = 0; i < str.size(); ++i) {
+		if (!isIn(removeThese, str[i])) {
+			built += str[i];
+		}
+	}
+	
+	return built;
+}
+
+inline std::vector<std::string> getDirFiles(const std::string& path) {
+	if (!std::filesystem::exists(path) || !std::filesystem::is_directory(path)) {
+		std::cerr << "Error on getDirFiles(): path is not valid - " << path << std::endl;
+
+		std::cerr << "exists: " << std::filesystem::exists(path) << std::endl;
+		std::cerr << "is_directory: " << std::filesystem::is_directory(path) << std::endl;
+		std::cerr << "absolute: " << std::filesystem::absolute(path) << std::endl;
+		return {};
+	}
+
+	std::vector<std::string> built {};
+	for (const auto & file : std::filesystem::directory_iterator(path)) {
+		// make sure its an actual file
+		if (file.is_regular_file()) {
+			built.push_back(file.path().filename().string());
+		}
+	}
+
+	return built;
 }
